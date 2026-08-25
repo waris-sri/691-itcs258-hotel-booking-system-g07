@@ -9,7 +9,7 @@ CREATE TYPE USER_TYPE AS ENUM ('Admin', 'Regular');
 CREATE TYPE ROOM_STATUS AS ENUM ('Pending', 'Approved', 'Canceled', 'Paid');
 CREATE TYPE NOTIFICATION_EVENT_TYPE AS ENUM ('Created', 'Cancelled', 'Status_Changed');
 
-CREATE TABLE "user"
+CREATE TABLE "users"
 (
 	user_id   VARCHAR(25) PRIMARY KEY,
 	name      VARCHAR(25) NOT NULL,
@@ -29,7 +29,7 @@ CREATE TABLE "room"
 	price_per_night INT NOT NULL,
 	detail          VARCHAR(255),
 	image_url       VARCHAR(255),
-	is_active       BOOLEAN GENERATED ALWAYS AS (TRUE)
+	is_active       BOOLEAN DEFAULT TRUE
 );
 
 CREATE TABLE "booking"
@@ -41,7 +41,7 @@ CREATE TABLE "booking"
 	created_at         TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
 	user_id            VARCHAR(25),
 	room_id            VARCHAR(25),
-	FOREIGN KEY (user_id) REFERENCES "user" (user_id),
+	FOREIGN KEY (user_id) REFERENCES "users" (user_id),
 	FOREIGN KEY (room_id) REFERENCES "room" (room_id)
 );
 
@@ -54,5 +54,5 @@ CREATE TABLE "notification_event"
 	booking_id VARCHAR(25),
 	user_id    VARCHAR(25),
 	FOREIGN KEY (booking_id) REFERENCES "booking" (booking_id),
-	FOREIGN KEY (user_id) REFERENCES "user" (user_id)
+	FOREIGN KEY (user_id) REFERENCES "users" (user_id)
 );
