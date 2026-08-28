@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model booking {
+  booking_id         String               @id @db.VarChar(25)
+  check_in_datetime  DateTime             @db.Timestamptz(6)
+  check_out_datetime DateTime             @db.Timestamptz(6)
+  status             room_status?         @default(Pending)
+  created_at         DateTime?            @default(now()) @db.Timestamptz(6)
+  user_id            String?              @db.VarChar(25)
+  room_id            String?              @db.VarChar(25)
+  room               room?                @relation(fields: [room_id], references: [room_id], onDelete: NoAction, onUpdate: NoAction)
+  users              users?               @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  notification_event notification_event[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model notification_event {
+  event_id   String                  @id @db.VarChar(25)
+  event_type notification_event_type
+  message    String                  @db.VarChar(255)
+  created_at DateTime?               @default(now()) @db.Timestamptz(6)
+  booking_id String?                 @db.VarChar(25)
+  user_id    String?                 @db.VarChar(25)
+  booking    booking?                @relation(fields: [booking_id], references: [booking_id], onDelete: NoAction, onUpdate: NoAction)
+  users      users?                  @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model room {
+  room_id         String    @id @db.VarChar(25)
+  description     String?   @db.VarChar(255)
+  capacity        Int
+  price_per_night Int
+  detail          String?   @db.VarChar(255)
+  image_url       String?   @db.VarChar(255)
+  is_active       Boolean?  @default(true)
+  booking         booking[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model users {
+  user_id            String               @id @db.VarChar(25)
+  name               String               @db.VarChar(25)
+  email              String               @unique @db.VarChar(25)
+  password           String               @db.VarChar(25)
+  role               user_type?
+  create_at          DateTime?            @default(now()) @db.Timestamptz(6)
+  booking            booking[]
+  notification_event notification_event[]
+}
+
+enum notification_event_type {
+  Created
+  Cancelled
+  Status_Changed
+}
+
+enum room_status {
+  Pending
+  Approved
+  Canceled
+  Paid
+}
+
+enum user_type {
+  Admin
+  Regular
+}
