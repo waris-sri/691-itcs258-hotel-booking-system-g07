@@ -47,7 +47,7 @@ git checkout -b feature/your-feature-name
 git stash pop
 ```
 
-### 3.3 Commit and push your feature branch
+### 3.3 Finally, commit and push your feature branch
 
 ```bash
 git add .
