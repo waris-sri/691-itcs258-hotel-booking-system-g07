@@ -24,6 +24,10 @@ jobs:
         working-directory: ./hotel-booking-system
         run: npm install
 
+      - name: Genereate Prisma Client
+        working-directory: ./hotel-booking-system
+        run: npx prisma generate
+
       - name: Run Build
         working-directory: ./hotel-booking-system
         run: npm run build
