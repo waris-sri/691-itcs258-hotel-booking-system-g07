@@ -1,0 +1,33 @@
+name: Build and Approve
+
+on:
+  push:
+    paths:
+      - 'hotel-booking-system/**'
+  pull_request:
+    paths:
+      - 'hotel-booking-system/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Install Dependencies
+        working-directory: ./hotel-booking-system
+        run: npm install
+
+      - name: Genereate Prisma Client
+        working-directory: ./hotel-booking-system
+        run: npx prisma generate
+
+      - name: Run Build
+        working-directory: ./hotel-booking-system
+        run: npm run build
