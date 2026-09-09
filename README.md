@@ -1,5 +1,7 @@
 > [!IMPORTANT]
-> The `dev` branch has the active work. The `main` branch has only released code. A maintainer merges `dev` into `main` when the team is ready to release. Therefore, it's normal for the `dev` branch to have more updated commits than the `main` branch.
+> The `dev` branch has the active work. The `main` branch has only released code. A maintainer merges `dev` into `main`
+when the team is ready to release. Therefore, it's normal for the `dev` branch to have more updated commits than the
+`main` branch.
 >
 > Do this before you push code:
 >
@@ -34,10 +36,56 @@
 
 (How to run tests and how to test results ...)
 
-# How to Build and Run Docker Image(s)
+# How to Build and Run Docker Image (s)
 
 ...
 
 # System Architecture and Deployment
+
+### Table: Booking [Waris]
+
+| Field                | Required (Y) | Notes                                               |
+|----------------------|--------------|-----------------------------------------------------|
+| `booking_id`         |              | _[PK]_ **System-generated**                         |
+| `check_in_datetime`  |              | Checkin time <br> Format: 2026-09-03 11:00:00+00    |
+| `check_out_datetime` |              | Checkout time <br> Format: 2026-09-03 11:00:00+00   |
+| `status`             | Y            | Avaliable status: Pending, Approved, Canceled, Paid |
+| `create_at`          |              | **System-generated**                                |
+| `user_id`            | Y            | _[FK]_ Booking from `user_id`                       |
+| `room_id`            | Y            | _[FK]_ Reserve to `room_id`                         |
+
+### Table: Notification_Event [Wachiravich]
+
+| Field        | Required (Y) | Notes                                              |
+|--------------|--------------|----------------------------------------------------|
+| `event_id`   |              | _[PK]_ **System-generated**                        |
+| `event_type` | Y            | Avaliable type: Created, Cancelled, Status_Changed |
+| `message`    | Y            | Notification message                               |
+| `create_at`  |              | **System-generated**                               |
+| `booking_id` | Y            | _[FK]_ Notification about `booking_id`             |
+| `user_id`    | Y            | _[FK]_ Notification to `user_id`                   |
+
+### Table: Room [Warawuth]
+
+| Field             | Required (Y) | Notes                       |
+|-------------------|--------------|-----------------------------|
+| `room_id`         |              | _[PK]_ **System-generated** |
+| `name`            | Y            | Room name                   |
+| `capacity`        | Y            | Maximum number of guests    |
+| `price_per_night` | Y            | Room price per night        |
+| `description`     |              | Optional room description   |
+| `image_url`       |              | Optional image URL          |
+| `is_active`       |              | Defaults to `true`          |
+
+### Table: Users [Warawuth]
+
+| Field       | Required (Y) | Notes                          |
+|-------------|--------------|--------------------------------|
+| `user_id`   |              | _[PK]_ **System-generated**    |
+| `name`      | Y            | Name Surname                   |
+| `email`     | Y            | Email                          |
+| `password`  | Y            | Password                       |
+| `role`      | Y            | Available type: Admin, Regular |
+| `create_at` |              | **System-generated**           |
 
 (How the system is deployed [environment, commands, architecture diagram] ...)
