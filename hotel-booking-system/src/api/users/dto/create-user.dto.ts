@@ -1,5 +1,5 @@
 import { IsEnum, IsNotEmpty, IsString, MaxLength } from 'class-validator';
-import { UserRole } from './user-role';
+import { user_type } from '@prisma/client';
 
 export class CreateUserDto {
   @IsString()
@@ -17,9 +17,9 @@ export class CreateUserDto {
   @MaxLength(255)
   password: string;
 
-  @IsEnum(UserRole, {
-    message: 'role must be either Admin or Customer', // Optional custom error message)
+  @IsEnum(user_type, {
+    message: 'User type must be either Admin or Customer', // Optional custom error message)
   })
   @IsNotEmpty()
-  role: UserRole;
+  role: user_type;
 }
