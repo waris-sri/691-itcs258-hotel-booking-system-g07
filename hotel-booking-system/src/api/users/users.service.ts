@@ -17,12 +17,21 @@ export class UsersService {
 
   findAll() {
     this.logger.log(`Finding All Users`);
-    return this.prisma.users.findMany();
+    return this.prisma.users.findMany({
+      omit: {
+        password: true,
+      },
+    });
   }
 
   async findAdmin() {
     this.logger.log(`Finding User Admin`);
-    const user = await this.prisma.users.findMany({ where: { role: 'Admin' } });
+    const user = await this.prisma.users.findMany({
+      where: { role: 'Admin' },
+      omit: {
+        password: true,
+      },
+    });
     if (user.length === 0) {
       this.logger.log(`Admin user not found`);
       throw new NotFoundException('Admin Users Not Found');
@@ -32,7 +41,12 @@ export class UsersService {
 
   async findOne(user_id: string) {
     this.logger.log(`Finding User ${user_id}`);
-    const user = await this.prisma.users.findUnique({ where: { user_id } });
+    const user = await this.prisma.users.findUnique({
+      where: { user_id },
+      omit: {
+        password: true,
+      },
+    });
     if (!user) {
       this.logger.error(`User ${user_id} not found`);
       throw new NotFoundException('User Not Found');
@@ -46,6 +60,9 @@ export class UsersService {
       let deleted_user = await this.prisma.users.delete({
         where: {
           user_id: user_id,
+        },
+        omit: {
+          password: true,
         },
       });
       this.logger.log(
