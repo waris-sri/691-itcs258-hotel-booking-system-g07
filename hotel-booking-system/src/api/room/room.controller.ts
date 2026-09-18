@@ -5,60 +5,54 @@ import { UpdateUserDto } from '../users/dto/update-user.dto';
 import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { Roles } from '../../auth/guards/roles.decorator';
+import { user_type } from '@prisma/client';
 
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('room')
 export class RoomController {
   constructor(private readonly roomService: RoomService) {}
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('Admin')
+  @Roles(user_type.Admin)
   @Post()
   create(@Body() createRoomDto: CreateRoomDto) {
     return this.roomService.create(createRoomDto);
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('Admin')
   @Get()
   findAll() {
     return this.roomService.findAll();
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('Regular')
+  @Roles(user_type.Regular)
   @Get()
   findActive() {
     return this.roomService.findActive();
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get(':id')
   findOne(@Param('id') user_id: string) {
     return this.roomService.findOne(user_id);
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('Admin')
+  @Roles(user_type.Admin)
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return this.roomService.update(id, updateUserDto);
   }
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('Admin')
+
+  @Roles(user_type.Admin)
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.roomService.remove(id);
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('Admin')
+  @Roles(user_type.Admin)
   @Patch('deactivate/:id')
   deactivate(@Param('id') id: string) {
     return this.roomService.deactivate(id);
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('Admin')
+  @Roles(user_type.Admin)
   @Patch('activate/:id')
   activate(@Param('id') id: string) {
     return this.roomService.activate(id);

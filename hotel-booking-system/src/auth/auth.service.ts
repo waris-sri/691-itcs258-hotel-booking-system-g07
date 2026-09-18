@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   Logger,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { CreateUserDto } from '../api/users/dto/create-user.dto';
@@ -10,6 +11,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login.dto';
+import { UpdateUserDto } from '../api/users/dto/update-user.dto';
 
 @Injectable()
 export class AuthService {
@@ -74,5 +76,36 @@ export class AuthService {
     }
     const payload = { username: user.email, sub: user.user_id, role: user.role };
     return { access_token: this.jwtService.sign(payload) };
+  }
+  
+  async update(user_id: string, updateUserDto: UpdateUserDto) {
+    this.logger.log(`Updating User ID: ${user_id}`);
+    try {
+      const { name, email, password, role } = updateUserDto;
+      const hashedPassword = password ? await bcrypt.hash(password, 10) : undefined;
+
+      let updated_user = await this.prisma.users.update({
+        where: {
+          user_id: user_id,
+        },
+        data: {
+          name: name,
+          email: email,
+          password: hashedPassword,
+          role: role,
+        },
+      });
+      this.logger.log(
+        `Updated user ${updated_user.name} (ID:${updated_user.user_id}) successfully`,
+      );
+      return updated_user;
+    } catch (error) {
+      // Prisma throws a specific error code (P2025) if the record is not found
+      if (error.code === 'P2025') {
+        this.logger.error(`User with ID ${user_id} not found`);
+        throw new NotFoundException(`User with ID ${user_id} not found`);
+      }
+      throw error;
+    }
   }
 }

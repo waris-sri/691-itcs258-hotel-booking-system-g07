@@ -1,7 +1,8 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, Param, Patch, Post } from '@nestjs/common';
 import { CreateUserDto } from '../api/users/dto/create-user.dto';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
+import { UpdateUserDto } from '../api/users/dto/update-user.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -12,9 +13,13 @@ export class AuthController {
     return this.authService.register(registerUserDto);
   }
 
-  @HttpCode(HttpStatus.OK)
   @Post('login')
   async login(@Body() loginUserDto: LoginDto) {
     return this.authService.login(loginUserDto);
+  }
+
+  @Patch('update/:id')
+  async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+    return this.authService.update(id, updateUserDto)
   }
 }
