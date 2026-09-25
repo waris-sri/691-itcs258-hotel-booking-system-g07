@@ -1,6 +1,5 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
@@ -41,17 +40,7 @@ export class UsersService {
 
   async findOne(user_id: string) {
     this.logger.log(`Finding User ${user_id}`);
-    const user = await this.prisma.users.findUnique({
-      where: { user_id },
-      omit: {
-        password: true,
-      },
-    });
-    if (!user) {
-      this.logger.error(`User ${user_id} not found`);
-      throw new NotFoundException('User Not Found');
-    }
-    return user;
+    return this.checkUser(user_id)
   }
 
   async remove(user_id: string) {
@@ -79,31 +68,25 @@ export class UsersService {
     }
   }
 
-  async update(user_id: string, dto: UpdateUserDto) {
-    this.logger.log(`Updating User ID: ${user_id}`);
-    try {
-      let updated_user = await this.prisma.users.update({
-        where: {
-          user_id: user_id,
-        },
-        data: {
-          name: dto.name,
-          email: dto.email,
-          password: dto.password,
-          role: dto.role,
-        },
-      });
-      this.logger.log(
-        `Updated user ${updated_user.name} (ID:${updated_user.user_id}) successfully`,
-      );
-      return updated_user;
-    } catch (error) {
-      // Prisma throws a specific error code (P2025) if the record is not found
-      if (error.code === 'P2025') {
-        this.logger.error(`User with ID ${user_id} not found`);
-        throw new NotFoundException(`User with ID ${user_id} not found`);
-      }
-      throw error;
+  async update(user_id: string) {
+    this.logger.log(`Redirecting to /auth/update/${user_id}`);
+  }
+
+  findProfile(id: string) {
+    return this.findOne(id);
+  }
+
+  async checkUser(user_id: string) {
+    const user = await this.prisma.users.findUnique({
+      where: { user_id },
+      omit: {
+        password: true,
+      },
+    });
+    if (!user) {
+      this.logger.error(`User ${user_id} not found`);
+      throw new NotFoundException('User Not Found');
     }
+    return user;
   }
 }
