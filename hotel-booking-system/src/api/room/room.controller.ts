@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 import { RoomService } from './room.service';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateUserDto } from '../users/dto/update-user.dto';
@@ -6,9 +16,13 @@ import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { Roles } from '../../auth/guards/roles.decorator';
 import { user_type } from '@prisma/client';
+import { Throttle } from '@nestjs/throttler';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('room')
+@UseInterceptors(CacheInterceptor)
+@Throttle({ default: { limit: 200, ttl: 10 * 60 * 1000 } })
 export class RoomController {
   constructor(private readonly roomService: RoomService) {}
 

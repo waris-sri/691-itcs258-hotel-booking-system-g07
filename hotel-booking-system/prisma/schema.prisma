@@ -72,5 +72,4 @@ enum room_status {
 enum user_type {
   Admin
   Regular
-  Guest
 }
