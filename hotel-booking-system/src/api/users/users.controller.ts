@@ -9,6 +9,7 @@ import {
   Redirect,
   Req,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -17,9 +18,13 @@ import { Roles } from '../../auth/guards/roles.decorator';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { user_type } from '@prisma/client';
 import { Public } from '../../auth/guards/public.decorator';
+import { Throttle } from '@nestjs/throttler';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('users')
+@UseInterceptors(CacheInterceptor)
+@Throttle({ default: { limit: 200, ttl: 10 * 60 * 1000 } })
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
