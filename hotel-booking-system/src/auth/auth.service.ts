@@ -12,7 +12,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login.dto';
 import { UpdateUserDto } from '../api/users/dto/update-user.dto';
-
+ 
 @Injectable()
 export class AuthService {
   constructor(
