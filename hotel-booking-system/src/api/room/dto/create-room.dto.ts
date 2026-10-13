@@ -4,27 +4,27 @@ export class CreateRoomDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
-  name: string;
+  name!: string;
 
   @IsNumber()
   @IsNotEmpty()
-  capacity: number;
+  capacity!: number;
 
   @IsNumber()
   @IsNotEmpty()
-  price_per_night: number;
+  price_per_night!: number;
 
   @IsString()
   @IsOptional()
   @MaxLength(255)
-  description: string;
+  description!: string;
 
   @IsString()
   @IsOptional()
   @MaxLength(255)
-  image_url: string;
+  image_url!: string;
 
   @IsBoolean()
   @IsOptional()
-  is_active: boolean;
+  is_active!: boolean;
 }
