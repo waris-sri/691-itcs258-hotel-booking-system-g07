@@ -51,7 +51,7 @@ when the team is ready to release. Therefore, it's normal for the `dev` branch t
 | `booking_id`         |              | _[PK]_ **System-generated**                         |
 | `check_in_datetime`  |              | Checkin time <br> Format: 2026-09-03 11:00:00+00    |
 | `check_out_datetime` |              | Checkout time <br> Format: 2026-09-03 11:00:00+00   |
-| `status`             | Y            | Avaliable status: Pending, Approved, Canceled, Paid |
+| `status`             | Y            | Avaliable status: Pending, Approved, Cancelled, Paid |
 | `create_at`          |              | **System-generated**                                |
 | `user_id`            | Y            | _[FK]_ Booking from `user_id`                       |
 | `room_id`            | Y            | _[FK]_ Reserve to `room_id`                         |
