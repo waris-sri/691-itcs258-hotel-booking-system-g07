@@ -9,7 +9,7 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { RoomService } from './room.service';
+import { RoomService } from './rooms.service';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateUserDto } from '../users/dto/update-user.dto';
 import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
@@ -24,7 +24,7 @@ import { CacheInterceptor } from '@nestjs/cache-manager';
 @UseInterceptors(CacheInterceptor)
 @Throttle({ default: { limit: 200, ttl: 10 * 60 * 1000 } })
 export class RoomController {
-  constructor(private readonly roomService: RoomService) {}
+  constructor(private readonly roomService: RoomService) { }
 
   @Roles(user_type.Admin)
   @Post()

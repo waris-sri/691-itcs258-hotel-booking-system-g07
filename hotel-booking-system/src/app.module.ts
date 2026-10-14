@@ -4,12 +4,13 @@ import { AppService } from './app.service';
 
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { UsersModule } from './api/users/users.module';
-import { RoomModule } from './api/room/room.module';
+import { RoomModule } from './api/rooms/rooms.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD, Reflector } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
 import { CacheModule } from '@nestjs/cache-manager';
 import { redisStore } from 'cache-manager-redis-yet';
+import { BookingsModule } from './api/bookings/bookings.module';
 
 @Module({
   imports: [
@@ -34,8 +35,9 @@ import { redisStore } from 'cache-manager-redis-yet';
         limit: 100, // 100 requests per 15 minutes
       },
     ]),
+    BookingsModule,
   ],
   controllers: [AppController],
   providers: [AppService, Reflector, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
-export class AppModule {}
+export class AppModule { }
