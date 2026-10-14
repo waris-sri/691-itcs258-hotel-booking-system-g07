@@ -65,7 +65,7 @@ enum notification_event_type {
 enum room_status {
   Pending
   Approved
-  Canceled
+  Cancelled
   Paid
 }
 
