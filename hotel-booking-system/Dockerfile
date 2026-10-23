@@ -8,6 +8,7 @@ COPY prisma ./prisma
 
 # Install all dependencies
 RUN npm ci
+RUN apt-get update -y && apt-get install -y openssl
 RUN npx prisma generate
 
 # Copy all other project files (respects .dockerignore)
