@@ -22,7 +22,16 @@ when the team is ready to release. Therefore, it's normal for the `dev` branch t
 
 ## With Docker
 
-...
+Run the following command to start `Redis` server in docker.
+```bash
+docker run -d --name hotel-redis --network hotel-net -p 127.0.0.1:6379:6379 redis:alpine
+```
+
+Then, run the following command to start the project's server in docker.
+```bash
+docker build -t project-hotel_booking .
+docker run -d --name hotel-api --network hotel-net -p 127.0.0.1:8080:3000 --env-file .env project-hotel_booking
+```
 
 ## Without Docker
 
