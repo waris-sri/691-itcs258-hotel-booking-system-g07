@@ -13,7 +13,12 @@
     "target": "ES2023",
     "sourceMap": true,
     "outDir": "./dist",
-    "baseUrl": "./",
+    "types": ["node", "jest"], // NOTE: to avoid type definitions errors for a test runner
+    // "baseUrl": "./",
+    // INFO: Use this instead of baseUrl to avoid the error
+    "paths": {
+      "*": ["./*"]
+    },
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": true,

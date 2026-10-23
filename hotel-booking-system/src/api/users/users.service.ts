@@ -58,7 +58,7 @@ export class UsersService {
         `Deleted user ${deleted_user.name} (ID:${deleted_user.user_id}) successfully`,
       );
       return deleted_user;
-    } catch (error) {
+    } catch (error: any) {
       // Prisma throws a specific error code (P2025) if the record is not found
       if (error.code === 'P2025') {
         this.logger.error(`User with ID ${user_id} not found`);
