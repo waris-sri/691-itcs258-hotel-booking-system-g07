@@ -11,6 +11,7 @@ import { AuthModule } from './auth/auth.module';
 import { CacheModule } from '@nestjs/cache-manager';
 import { redisStore } from 'cache-manager-redis-yet';
 import { BookingsModule } from './api/bookings/bookings.module';
+import { existsSync } from 'fs';
 
 @Module({
   imports: [
@@ -23,8 +24,13 @@ import { BookingsModule } from './api/bookings/bookings.module';
       useFactory: async () => ({
         store: await redisStore({
           socket: {
-            host: 'localhost',
-            port: 6379,
+            host:
+              existsSync('/.dockerenv') ||
+              existsSync('/run/.containerenv') ||
+              process.env.IS_DOCKER === 'true'
+                ? process.env.REDIS_URL_DOCKER || 'hotel-redis'
+                : process.env.REDIS_URL_LOCALHOST || 'localhost',
+            port: Number(process.env.REDIS_PORT) || 6379,
           },
         }),
       }),
