@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { RoomService } from './rooms.service';
-import { RoomController } from './rooms.controller';
+import { RoomService } from './room.service';
+import { RoomController } from './room.controller';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UsersService } from '../users/users.service';
 import { AuthModule } from '../../auth/auth.module';
@@ -10,4 +10,4 @@ import { AuthModule } from '../../auth/auth.module';
   controllers: [RoomController],
   providers: [RoomService, PrismaService, UsersService],
 })
-export class RoomModule { }
+export class RoomModule {}

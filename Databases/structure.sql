@@ -9,7 +9,7 @@ SET
 -- Create enum for PostgreSQL
 CREATE TYPE USER_TYPE AS ENUM('Admin', 'Regular');
 
-CREATE TYPE ROOM_STATUS AS ENUM('Pending', 'Approved', 'Cancelled', 'Paid');
+CREATE TYPE ROOM_STATUS AS ENUM('Pending', 'Approved', 'Canceled', 'Paid');
 
 CREATE TYPE NOTIFICATION_EVENT_TYPE AS ENUM('Created', 'Cancelled', 'Status_Changed');
 

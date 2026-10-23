@@ -12,7 +12,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login.dto';
 import { UpdateUserDto } from '../api/users/dto/update-user.dto';
- 
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -33,7 +33,7 @@ export class AuthService {
       throw new ConflictException(`User with email ${email} already exists`);
     }
 
-    const hashed_password: string = await bcrypt.hash(password, 10);
+    const hashed_password = await bcrypt.hash(password, 10);
 
     try {
       const user = await this.prisma.users.create({
@@ -48,8 +48,8 @@ export class AuthService {
 
       return user;
     } catch (e: any) {
-      this.logger.error(`User cannot be created`);
-      throw new BadRequestException(e?.message ?? 'Failed to create user');
+      this.logger.error(`User cannot be create`);
+      throw new BadRequestException(e?.message ?? 'Create failed');
     }
   }
 
@@ -71,8 +71,8 @@ export class AuthService {
   async login(login: LoginDto) {
     const user = await this.validateUser(login.email, login.password);
     if (!user) {
-      this.logger.warn(`Incorrect password`);
-      throw new UnauthorizedException('Incorrect password');
+      this.logger.warn(`Incorrect Password`);
+      throw new UnauthorizedException('Incorrect Password');
     }
     const payload = { username: user.email, sub: user.user_id, role: user.role };
     return { access_token: this.jwtService.sign(payload) };
@@ -99,7 +99,7 @@ export class AuthService {
         `Updated user ${updated_user.name} (ID:${updated_user.user_id}) successfully`,
       );
       return updated_user;
-    } catch (error: any) {
+    } catch (error) {
       // Prisma throws a specific error code (P2025) if the record is not found
       if (error.code === 'P2025') {
         this.logger.error(`User with ID ${user_id} not found`);

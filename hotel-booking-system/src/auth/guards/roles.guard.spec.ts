@@ -6,15 +6,15 @@ import { RolesGuard } from './roles.guard';
 
 class TestController {
   @Roles(user_type.Admin)
-  adminOnly() { }
+  adminOnly() {}
 
   @Roles(user_type.Admin, user_type.Regular)
-  multipleRoles() { }
+  multipleRoles() {}
 
   @Roles()
-  noAllowedRoles() { }
+  noAllowedRoles() {}
 
-  unrestricted() { }
+  unrestricted() {}
 }
 
 describe('RolesGuard', () => {
@@ -34,7 +34,7 @@ describe('RolesGuard', () => {
     ).toBe(true);
   });
 
-  it.each([user_type.Regular])(
+  it.each([user_type.Regular, user_type.Guest])(
     'denies a %s user on an Admin-only route',
     (role) => {
       expect(canActivate(TestController.prototype.adminOnly, { role })).toBe(

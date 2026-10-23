@@ -23,9 +23,9 @@ export class RoomService {
       });
       this.logger.log(`Room ${create_room.name} created successfully`);
       return create_room;
-    } catch (error: any) {
-      this.logger.error(`Room cannot be create\n${error.message}`);
-      throw new BadRequestException(error?.message ?? 'Room failed');
+    } catch (e: any) {
+      this.logger.error(`Room cannot be create\n${e.message}`);
+      throw new BadRequestException(e?.message ?? 'Room failed');
     }
   }
 
@@ -53,10 +53,10 @@ export class RoomService {
         },
       });
       this.logger.log(
-        `Deleted room ${deleted_room.name} (ID: ${deleted_room.room_id}) successfully`,
+        `Deleted room ${deleted_room.name} (ID:${deleted_room.room_id}) successfully`,
       );
       return deleted_room;
-    } catch (error: any) {
+    } catch (error) {
       // Prisma throws a specific error code (P2025) if the record is not found
       if (error.code === 'P2025') {
         throw new NotFoundException(`Room with ID ${room_id} not found`);
@@ -82,10 +82,10 @@ export class RoomService {
         },
       });
       this.logger.log(
-        `Updated Room ${updated_room.name} (ID: ${updated_room.room_id}) successfully`,
+        `Updated Room ${updated_room.name} (ID:${updated_room.room_id}) successfully`,
       );
       return updated_room;
-    } catch (error: any) {
+    } catch (error) {
       if (error.code === 'P2025') {
         throw new NotFoundException(`Room with ID ${room_id} not found`);
       }
@@ -115,10 +115,10 @@ export class RoomService {
         },
       });
       this.logger.log(
-        `Deactivated Room ${updated_room.name} (ID: ${updated_room.room_id}) successfully`,
+        `Deactivated Room ${updated_room.name} (ID:${updated_room.room_id}) successfully`,
       );
       return updated_room;
-    } catch (error: any) {
+    } catch (error) {
       if (error.code === 'P2025') {
         throw new NotFoundException(`Room with ID ${id} not found`);
       }
@@ -138,10 +138,10 @@ export class RoomService {
         },
       });
       this.logger.log(
-        `Activated Room ${updated_room.name} (ID: ${updated_room.room_id}) successfully`,
+        `Activated Room ${updated_room.name} (ID:${updated_room.room_id}) successfully`,
       );
       return updated_room;
-    } catch (error: any) {
+    } catch (error) {
       if (error.code === 'P2025') {
         throw new NotFoundException(`Room with ID ${id} not found`);
       }
