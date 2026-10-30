@@ -11,7 +11,7 @@ export class RoomService {
   async create(dto: CreateRoomDto) {
     this.logger.log(`Creating Room: ${dto.name}`);
     try {
-      let create_room = await this.prisma.room.create({
+      const create_room = await this.prisma.room.create({
         data: {
           name: dto.name,
           capacity: dto.capacity,
@@ -24,8 +24,9 @@ export class RoomService {
       this.logger.log(`Room ${create_room.name} created successfully`);
       return create_room;
     } catch (e: any) {
-      this.logger.error(`Room cannot be create\n${e.message}`);
-      throw new BadRequestException(e?.message ?? 'Room failed');
+      const errorMessage = e instanceof Error ? e.message : 'Room failed';
+      this.logger.error(`Room cannot be create\n${errorMessage}`);
+      throw new BadRequestException((e as Record<string, unknown>)?.message ?? 'Room failed');
     }
   }
 
@@ -47,7 +48,7 @@ export class RoomService {
   async remove(room_id: string) {
     this.logger.log(`Deleting Room ID: ${room_id}`);
     try {
-      let deleted_room = await this.prisma.room.delete({
+      const deleted_room = await this.prisma.room.delete({
         where: {
           room_id: room_id,
         },
@@ -58,7 +59,7 @@ export class RoomService {
       return deleted_room;
     } catch (error) {
       // Prisma throws a specific error code (P2025) if the record is not found
-      if (error.code === 'P2025') {
+      if ((error as Record<string, unknown>).code === 'P2025') {
         throw new NotFoundException(`Room with ID ${room_id} not found`);
       }
       throw error;
@@ -68,7 +69,7 @@ export class RoomService {
   async update(room_id: string, dto: UpdateRoomDto) {
     this.logger.log(`Updating Room ID: ${room_id}`);
     try {
-      let updated_room = await this.prisma.room.update({
+      const updated_room = await this.prisma.room.update({
         where: {
           room_id: room_id,
         },
@@ -86,7 +87,7 @@ export class RoomService {
       );
       return updated_room;
     } catch (error) {
-      if (error.code === 'P2025') {
+      if ((error as Record<string, unknown>).code === 'P2025') {
         throw new NotFoundException(`Room with ID ${room_id} not found`);
       }
       throw error;
@@ -106,7 +107,7 @@ export class RoomService {
   async deactivate(id: string) {
     this.logger.log(`Deactivating Room ID: ${id}`);
     try {
-      let updated_room = await this.prisma.room.update({
+      const updated_room = await this.prisma.room.update({
         where: {
           room_id: id,
         },
@@ -119,7 +120,7 @@ export class RoomService {
       );
       return updated_room;
     } catch (error) {
-      if (error.code === 'P2025') {
+      if ((error as Record<string, unknown>).code === 'P2025') {
         throw new NotFoundException(`Room with ID ${id} not found`);
       }
       throw error;
@@ -129,7 +130,7 @@ export class RoomService {
   async activate(id: string) {
     this.logger.log(`Activating Room ID: ${id}`);
     try {
-      let updated_room = await this.prisma.room.update({
+      const updated_room = await this.prisma.room.update({
         where: {
           room_id: id,
         },
@@ -142,7 +143,7 @@ export class RoomService {
       );
       return updated_room;
     } catch (error) {
-      if (error.code === 'P2025') {
+      if ((error as Record<string, unknown>).code === 'P2025') {
         throw new NotFoundException(`Room with ID ${id} not found`);
       }
       throw error;
