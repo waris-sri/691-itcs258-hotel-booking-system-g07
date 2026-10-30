@@ -40,13 +40,13 @@ export class UsersService {
 
   async findOne(user_id: string) {
     this.logger.log(`Finding User ${user_id}`);
-    return this.checkUser(user_id)
+    return this.checkUser(user_id);
   }
 
   async remove(user_id: string) {
     this.logger.log(`Deleting User ID: ${user_id}`);
     try {
-      let deleted_user = await this.prisma.users.delete({
+      const deleted_user = await this.prisma.users.delete({
         where: {
           user_id: user_id,
         },
@@ -68,7 +68,7 @@ export class UsersService {
     }
   }
 
-  async update(user_id: string) {
+  update(user_id: string) {
     this.logger.log(`Redirecting to /auth/update/${user_id}`);
   }
 
