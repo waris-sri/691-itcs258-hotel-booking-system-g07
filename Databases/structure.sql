@@ -28,10 +28,10 @@ CREATE TABLE
 CREATE TABLE
 	"room" (
 		room_id VARCHAR(25) PRIMARY KEY,
-		description VARCHAR(255),
+		name VARCHAR(255),
 		capacity INT NOT NULL,
 		price_per_night INT NOT NULL,
-		detail VARCHAR(255),
+		description VARCHAR(255),
 		image_url VARCHAR(255),
 		is_active BOOLEAN DEFAULT TRUE
 	);

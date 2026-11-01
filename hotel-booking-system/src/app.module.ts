@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { DatabaseService } from './database.service';
 
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { UsersModule } from './api/users/users.module';
@@ -42,6 +43,11 @@ import { existsSync } from 'fs';
     ]),
   ],
   controllers: [AppController],
-  providers: [AppService, Reflector, { provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [
+    AppService,
+    Reflector,
+    DatabaseService,
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+  ],
 })
 export class AppModule {}
