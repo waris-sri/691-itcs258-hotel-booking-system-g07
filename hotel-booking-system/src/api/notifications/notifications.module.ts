@@ -25,8 +25,11 @@ class BookingEventsInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const req = context.switchToHttp().getRequest<Request & { user?: { user_id?: string } }>();
     const path = req.path.replace(/\/+$/, '');
+    const parts = path.split('/').filter(Boolean);
+
     const isCreate = req.method === 'POST' && path === '/bookings';
-    const isCancel = req.method === 'DELETE' && /^\/bookings\/[^/]+$/.test(path);
+    const isCancel = req.method === 'DELETE' && parts.length === 2 && parts[0] === 'bookings';
+
     if (!isCreate && !isCancel) return next.handle();
 
     return next.handle().pipe(

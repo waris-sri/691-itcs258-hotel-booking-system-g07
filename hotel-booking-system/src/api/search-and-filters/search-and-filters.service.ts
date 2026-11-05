@@ -11,13 +11,13 @@ export class SearchAndFiltersService {
   constructor(private readonly prisma: PrismaService) {}
 
   searchAvailableRooms(q: SearchRoomsQueryDto) {
-    const start = new Date(q.check_in_datetime);
-    const end = new Date(q.check_out_datetime);
+    const start = q.check_in_datetime ? new Date(q.check_in_datetime) : undefined;
+    const end = q.check_out_datetime ? new Date(q.check_out_datetime) : undefined;
 
-    if (end <= start) {
+    if (start && end && end <= start) {
       throw new BadRequestException('check_out_datetime must be after check_in_datetime.');
     }
-    if (q.min_capacity && q.max_capacity && q.min_capacity > q.max_capacity) {
+    if (q.min_capacity !== undefined && q.max_capacity !== undefined && q.min_capacity > q.max_capacity) {
       throw new BadRequestException('min_capacity cannot be greater than max_capacity.');
     }
 
@@ -26,14 +26,17 @@ export class SearchAndFiltersService {
         is_active: true,
         capacity: { gte: q.min_capacity, lte: q.max_capacity },
         name: q.name ? { contains: q.name, mode: 'insensitive' } : undefined,
-        // No blocking booking may overlap [start, end). Back-to-back stays are allowed.
-        booking: {
-          none: {
-            status: { in: BLOCKING },
-            check_in_datetime: { lt: end },
-            check_out_datetime: { gt: start },
-          },
-        },
+        ...(start && end
+          ? {
+              booking: {
+                none: {
+                  status: { in: BLOCKING },
+                  check_in_datetime: { lt: end },
+                  check_out_datetime: { gt: start },
+                },
+              },
+            }
+          : {}),
       },
       orderBy: { capacity: 'asc' },
     });

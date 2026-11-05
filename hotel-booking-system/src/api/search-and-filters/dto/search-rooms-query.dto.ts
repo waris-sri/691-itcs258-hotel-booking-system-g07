@@ -1,19 +1,33 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString, IsNumber, IsDateString, Min } from 'class-validator';
 import { Type } from 'class-transformer';
-import { IsDateString, IsInt, IsOptional, IsString, Min } from 'class-validator';
 
 export class SearchRoomsQueryDto {
-  @IsDateString({}, { message: 'check_in_datetime is required and must be an ISO date (e.g. 2026-11-05)' })
-  check_in_datetime!: string;
+  @ApiPropertyOptional({ description: 'Filter by room name', example: 'Deluxe' })
+  @IsOptional()
+  @IsString()
+  name?: string;
 
-  @IsDateString({}, { message: 'check_out_datetime is required and must be an ISO date (e.g. 2026-11-07)' })
-  check_out_datetime!: string;
+  @ApiPropertyOptional({ description: 'Check-in datetime (ISO string)', example: '2026-12-01T14:00:00.000Z' })
+  @IsOptional()
+  @IsDateString()
+  check_in_datetime?: string;
 
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
+  @ApiPropertyOptional({ description: 'Check-out datetime (ISO string)', example: '2026-12-05T12:00:00.000Z' })
+  @IsOptional()
+  @IsDateString()
+  check_out_datetime?: string;
+
+  @ApiPropertyOptional({ description: 'Minimum seating/guest capacity', example: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(1)
   min_capacity?: number;
 
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1)
+  @ApiPropertyOptional({ description: 'Maximum seating/guest capacity', example: 10 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
   max_capacity?: number;
-
-  @IsOptional() @IsString()
-  name?: string;
 }
