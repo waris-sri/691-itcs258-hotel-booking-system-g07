@@ -29,8 +29,7 @@ export class JwtAuthGuard implements CanActivate {
     try {
       const payload = this.jwtService.verify(token, { secret: process.env.JWT_SECRET });
       const user = await this.usersService.checkUser(payload.sub);
-      if (!user) return false;
-      request.user = user;
+      request.user = user; // has user_id and role (the JWT payload only has sub)
       return true;
     } catch (err) {
       console.log(err);

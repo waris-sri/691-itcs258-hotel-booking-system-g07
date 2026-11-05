@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { DatabaseService } from './database.service';
 
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './api/users/users.module';
@@ -11,7 +10,11 @@ import { APP_GUARD, Reflector } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
 import { CacheModule } from '@nestjs/cache-manager';
 import { redisStore } from 'cache-manager-redis-yet';
+import { BookingsModule } from './api/bookings/bookings.module';
 import { existsSync } from 'fs';
+import { SystemBehaviorModule } from './api/system-behavior/system-behavior.module';
+import { NotificationsModule } from './api/notifications/notifications.module';
+import { SearchAndFiltersModule } from './api/search-and-filters/search-and-filters.module';
 
 @Module({
   imports: [
@@ -50,13 +53,12 @@ import { existsSync } from 'fs';
         limit: 100, // 100 requests per 15 minutes
       },
     ]),
+    BookingsModule,
+    SystemBehaviorModule,
+    NotificationsModule,
+    SearchAndFiltersModule,
   ],
   controllers: [AppController],
-  providers: [
-    AppService,
-    Reflector,
-    DatabaseService,
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
-  ],
+  providers: [AppService, Reflector, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
-export class AppModule {}
+export class AppModule { }
