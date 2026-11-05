@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
-import { PrismaModule } from 'src/prisma/prisma.module';
+import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './api/users/users.module';
 import { RoomModule } from './api/room/room.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
@@ -24,19 +24,28 @@ import { SearchAndFiltersModule } from './api/search-and-filters/search-and-filt
     AuthModule,
     CacheModule.registerAsync({
       isGlobal: true,
-      useFactory: async () => ({
-        store: await redisStore({
-          socket: {
-            host:
-              existsSync('/.dockerenv') ||
-              existsSync('/run/.containerenv') ||
-              process.env.IS_DOCKER === 'true'
-                ? process.env.REDIS_URL_DOCKER || 'hotel-redis'
-                : process.env.REDIS_URL_LOCALHOST || 'localhost',
-            port: Number(process.env.REDIS_PORT) || 6379,
-          },
-        }),
-      }),
+      useFactory: async () => {
+        if (process.env.NODE_ENV === 'test') {
+          return {};
+        }
+        try {
+          return {
+            store: await redisStore({
+              socket: {
+                host:
+                  existsSync('/.dockerenv') ||
+                  existsSync('/run/.containerenv') ||
+                  process.env.IS_DOCKER === 'true'
+                    ? process.env.REDIS_URL_DOCKER || 'hotel-redis'
+                    : process.env.REDIS_URL_LOCALHOST || 'localhost',
+                port: Number(process.env.REDIS_PORT) || 6379,
+              },
+            }),
+          };
+        } catch {
+          return {};
+        }
+      },
     }),
     ThrottlerModule.forRoot([
       {

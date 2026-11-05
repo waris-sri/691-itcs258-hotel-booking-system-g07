@@ -20,26 +20,19 @@ class TestController {
 describe('RolesGuard', () => {
   const guard = new RolesGuard(new Reflector());
 
-  function canActivate(
-    handler: () => void,
-    user?: { role?: user_type | null },
-  ): boolean {
+  function canActivate(handler: () => void, user?: { role?: user_type | null }): boolean {
     const context = new ExecutionContextHost([{ user }], TestController, handler);
     return guard.canActivate(context);
   }
 
   it('allows an Admin user on an Admin-only route', () => {
-    expect(
-      canActivate(TestController.prototype.adminOnly, { role: user_type.Admin }),
-    ).toBe(true);
+    expect(canActivate(TestController.prototype.adminOnly, { role: user_type.Admin })).toBe(true);
   });
 
   it.each([user_type.Regular])(
     'denies a %s user on an Admin-only route',
     (role) => {
-      expect(canActivate(TestController.prototype.adminOnly, { role })).toBe(
-        false,
-      );
+      expect(canActivate(TestController.prototype.adminOnly, { role })).toBe(false);
     },
   );
 
@@ -53,9 +46,7 @@ describe('RolesGuard', () => {
   it.each([user_type.Admin, user_type.Regular])(
     'allows %s when multiple roles are accepted',
     (role) => {
-      expect(canActivate(TestController.prototype.multipleRoles, { role })).toBe(
-        true,
-      );
+      expect(canActivate(TestController.prototype.multipleRoles, { role })).toBe(true);
     },
   );
 
