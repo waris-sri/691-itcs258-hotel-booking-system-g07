@@ -27,9 +27,7 @@ import { user_type } from '@prisma/client';
 export class BookingsController {
   constructor(private readonly bookingsService: BookingsService) {}
 
-  // FIX: role branching implementation
-
-  @Roles(user_type.Regular, user_type.Admin)
+  @Roles(user_type.Regular)
   @Post()
   createBooking(@Req() req, @Body() createBookingDto: CreateBookingDto) {
     return this.bookingsService.create(createBookingDto, req.user.user_id);
