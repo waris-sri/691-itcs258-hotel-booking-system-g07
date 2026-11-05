@@ -1,10 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
-import { CacheInterceptor } from '@nestjs/cache-manager';
-import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
-import { RolesGuard } from '../../auth/guards/roles.guard';
 import { user_type } from '@prisma/client';
+import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 describe('UsersController', () => {
@@ -12,11 +10,9 @@ describe('UsersController', () => {
   let service: UsersService;
 
   const mockUsersService = {
-    register: jest.fn(),
-    login: jest.fn(),
+    create: jest.fn(),
     findAll: jest.fn(),
     findAdmin: jest.fn(),
-    findProfile: jest.fn(),
     findOne: jest.fn(),
     update: jest.fn(),
     remove: jest.fn(),
@@ -38,14 +34,7 @@ describe('UsersController', () => {
           useValue: mockUsersService,
         },
       ],
-    })
-      .overrideGuard(JwtAuthGuard)
-      .useValue({ canActivate: () => true })
-      .overrideGuard(RolesGuard)
-      .useValue({ canActivate: () => true })
-      .overrideInterceptor(CacheInterceptor)
-      .useValue({ intercept: (_ctx, next) => next.handle() })
-      .compile();
+    }).compile();
 
     controller = module.get<UsersController>(UsersController);
     service = module.get<UsersService>(UsersService);
@@ -59,17 +48,21 @@ describe('UsersController', () => {
     expect(controller).toBeDefined();
   });
 
-  describe('register', () => {
-    it('should call usersService.register', () => {
-      controller.register();
-      expect(service.register).toHaveBeenCalled();
-    });
-  });
+  describe('create', () => {
+    it('should create and return a new user', async () => {
+      const createDto: CreateUserDto = {
+        name: 'Test User',
+        email: 'test@example.com',
+        password: 'password123',
+        role: user_type.Regular,
+      };
 
-  describe('login', () => {
-    it('should call usersService.login', () => {
-      controller.login();
-      expect(service.login).toHaveBeenCalled();
+      mockUsersService.create.mockResolvedValue(mockUser);
+
+      const result = await controller.create(createDto);
+
+      expect(service.create).toHaveBeenCalledWith(createDto);
+      expect(result).toEqual(mockUser);
     });
   });
 
@@ -97,18 +90,6 @@ describe('UsersController', () => {
     });
   });
 
-  describe('findProfile', () => {
-    it('should return user profile from request user', async () => {
-      const req = { user: { user_id: 'U001' } };
-      mockUsersService.findProfile.mockResolvedValue(mockUser);
-
-      const result = await controller.findProfile(req);
-
-      expect(service.findProfile).toHaveBeenCalledWith('U001');
-      expect(result).toEqual(mockUser);
-    });
-  });
-
   describe('findOne', () => {
     it('should return user by id', async () => {
       mockUsersService.findOne.mockResolvedValue(mockUser);
@@ -121,22 +102,20 @@ describe('UsersController', () => {
   });
 
   describe('update', () => {
-    it('should call usersService.update and return redirect object', async () => {
+    it('should call usersService.update and return updated user', async () => {
       const updateDto: UpdateUserDto = { name: 'Updated Name' };
-      mockUsersService.update.mockResolvedValue(undefined);
+      const updatedUser = { ...mockUser, name: 'Updated Name' };
+      mockUsersService.update.mockResolvedValue(updatedUser);
 
       const result = await controller.update('U001', updateDto);
 
-      expect(service.update).toHaveBeenCalledWith('U001');
-      expect(result).toEqual({
-        url: '/auth/update/U001',
-        statusCode: 307,
-      });
+      expect(service.update).toHaveBeenCalledWith('U001', updateDto);
+      expect(result).toEqual(updatedUser);
     });
   });
 
   describe('remove', () => {
-    it('should call usersService.remove', async () => {
+    it('should call usersService.remove and return deleted user', async () => {
       mockUsersService.remove.mockResolvedValue(mockUser);
 
       const result = await controller.remove('U001');

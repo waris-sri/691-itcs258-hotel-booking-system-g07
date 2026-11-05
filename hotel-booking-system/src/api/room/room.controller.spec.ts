@@ -1,11 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { RoomController } from './room.controller';
 import { RoomService } from './room.service';
-import { CacheInterceptor } from '@nestjs/cache-manager';
 import { CreateRoomDto } from './dto/create-room.dto';
-import { UpdateUserDto } from '../users/dto/update-user.dto';
-import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
-import { RolesGuard } from '../../auth/guards/roles.guard';
+import { UpdateRoomDto } from './dto/update-room.dto';
 
 describe('RoomController', () => {
   let controller: RoomController;
@@ -14,12 +11,9 @@ describe('RoomController', () => {
   const mockRoomService = {
     create: jest.fn(),
     findAll: jest.fn(),
-    findActive: jest.fn(),
     findOne: jest.fn(),
     update: jest.fn(),
     remove: jest.fn(),
-    deactivate: jest.fn(),
-    activate: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -31,14 +25,7 @@ describe('RoomController', () => {
           useValue: mockRoomService,
         },
       ],
-    })
-      .overrideGuard(JwtAuthGuard)
-      .useValue({ canActivate: () => true })
-      .overrideGuard(RolesGuard)
-      .useValue({ canActivate: () => true })
-      .overrideInterceptor(CacheInterceptor)
-      .useValue({ intercept: (_ctx, next) => next.handle() })
-      .compile();
+    }).compile();
 
     controller = module.get<RoomController>(RoomController);
     service = module.get<RoomService>(RoomService);
@@ -86,19 +73,6 @@ describe('RoomController', () => {
     });
   });
 
-  describe('findActive', () => {
-    it('should return an array of active rooms', async () => {
-      const expectedResult = [{ room_id: 'R001', name: 'Active Room', is_active: true }];
-
-      mockRoomService.findActive.mockResolvedValue(expectedResult);
-
-      const result = await controller.findActive();
-
-      expect(service.findActive).toHaveBeenCalled();
-      expect(result).toEqual(expectedResult);
-    });
-  });
-
   describe('findOne', () => {
     it('should return a single room by id', async () => {
       const id = 'R001';
@@ -116,14 +90,14 @@ describe('RoomController', () => {
   describe('update', () => {
     it('should update a room', async () => {
       const id = 'R001';
-      const updateUserDto: UpdateUserDto = { name: 'Updated Room' };
-      const expectedResult = { room_id: id, ...updateUserDto };
+      const updateRoomDto: UpdateRoomDto = { name: 'Updated Room' };
+      const expectedResult = { room_id: id, ...updateRoomDto };
 
       mockRoomService.update.mockResolvedValue(expectedResult);
 
-      const result = await controller.update(id, updateUserDto);
+      const result = await controller.update(id, updateRoomDto);
 
-      expect(service.update).toHaveBeenCalledWith(id, updateUserDto);
+      expect(service.update).toHaveBeenCalledWith(id, updateRoomDto);
       expect(result).toEqual(expectedResult);
     });
   });
@@ -138,34 +112,6 @@ describe('RoomController', () => {
       const result = await controller.remove(id);
 
       expect(service.remove).toHaveBeenCalledWith(id);
-      expect(result).toEqual(expectedResult);
-    });
-  });
-
-  describe('deactivate', () => {
-    it('should deactivate a room', async () => {
-      const id = 'R001';
-      const expectedResult = { room_id: id, is_active: false };
-
-      mockRoomService.deactivate.mockResolvedValue(expectedResult);
-
-      const result = await controller.deactivate(id);
-
-      expect(service.deactivate).toHaveBeenCalledWith(id);
-      expect(result).toEqual(expectedResult);
-    });
-  });
-
-  describe('activate', () => {
-    it('should activate a room', async () => {
-      const id = 'R001';
-      const expectedResult = { room_id: id, is_active: true };
-
-      mockRoomService.activate.mockResolvedValue(expectedResult);
-
-      const result = await controller.activate(id);
-
-      expect(service.activate).toHaveBeenCalledWith(id);
       expect(result).toEqual(expectedResult);
     });
   });
