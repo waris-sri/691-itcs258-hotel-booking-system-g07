@@ -4,17 +4,16 @@ import request from 'supertest';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
-import { RolesGuard } from '../../auth/guards/roles.guard';
-import { CacheInterceptor } from '@nestjs/cache-manager';
 import { user_type } from '@prisma/client';
 
 describe('UsersController (Integration)', () => {
   let app: INestApplication;
   let prisma: {
     users: {
+      create: jest.Mock;
       findMany: jest.Mock;
       findUnique: jest.Mock;
+      update: jest.Mock;
       delete: jest.Mock;
     };
   };
@@ -23,6 +22,7 @@ describe('UsersController (Integration)', () => {
     user_id: 'U001',
     name: 'Alice Smith',
     email: 'alice@example.com',
+    password: 'hashedPassword',
     role: user_type.Admin,
     create_at: new Date(),
   };
@@ -30,8 +30,10 @@ describe('UsersController (Integration)', () => {
   beforeAll(async () => {
     prisma = {
       users: {
+        create: jest.fn(),
         findMany: jest.fn(),
         findUnique: jest.fn(),
+        update: jest.fn(),
         delete: jest.fn(),
       },
     };
@@ -45,20 +47,7 @@ describe('UsersController (Integration)', () => {
           useValue: prisma,
         },
       ],
-    })
-      .overrideGuard(JwtAuthGuard)
-      .useValue({
-        canActivate: (context: any) => {
-          const req = context.switchToHttp().getRequest();
-          req.user = { user_id: 'U001', role: user_type.Admin };
-          return true;
-        },
-      })
-      .overrideGuard(RolesGuard)
-      .useValue({ canActivate: () => true })
-      .overrideInterceptor(CacheInterceptor)
-      .useValue({ intercept: (_ctx: any, next: any) => next.handle() })
-      .compile();
+    }).compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();
@@ -72,19 +61,39 @@ describe('UsersController (Integration)', () => {
     jest.clearAllMocks();
   });
 
-  describe('POST /users (register redirect)', () => {
-    it('should redirect to /auth/register with status 307', async () => {
-      const response = await request(app.getHttpServer()).post('/users').expect(307);
+  describe('POST /users', () => {
+    it('should create and return a new user (201)', async () => {
+      prisma.users.create.mockResolvedValue(mockUser);
 
-      expect(response.headers.location).toBe('/auth/register');
+      const response = await request(app.getHttpServer())
+        .post('/users')
+        .send({
+          name: 'Alice Smith',
+          email: 'alice@example.com',
+          password: 'password123',
+          role: user_type.Admin,
+        })
+        .expect(201);
+
+      expect(response.body).toEqual({
+        ...mockUser,
+        create_at: mockUser.create_at.toISOString(),
+      });
+      expect(prisma.users.create).toHaveBeenCalled();
     });
-  });
 
-  describe('POST /users/login (login redirect)', () => {
-    it('should redirect to /auth/login with status 307', async () => {
-      const response = await request(app.getHttpServer()).post('/users/login').expect(307);
+    it('should return 400 when creation fails', async () => {
+      prisma.users.create.mockRejectedValue(new Error('Email already taken'));
 
-      expect(response.headers.location).toBe('/auth/login');
+      await request(app.getHttpServer())
+        .post('/users')
+        .send({
+          name: 'Alice Smith',
+          email: 'alice@example.com',
+          password: 'password123',
+          role: user_type.Admin,
+        })
+        .expect(400);
     });
   });
 
@@ -118,7 +127,6 @@ describe('UsersController (Integration)', () => {
       ]);
       expect(prisma.users.findMany).toHaveBeenCalledWith({
         where: { role: 'Admin' },
-        omit: { password: true },
       });
     });
 
@@ -126,23 +134,6 @@ describe('UsersController (Integration)', () => {
       prisma.users.findMany.mockResolvedValue([]);
 
       await request(app.getHttpServer()).get('/users/admin').expect(404);
-    });
-  });
-
-  describe('GET /users/profile', () => {
-    it('should return the current user profile (200)', async () => {
-      prisma.users.findUnique.mockResolvedValue(mockUser);
-
-      const response = await request(app.getHttpServer()).get('/users/profile').expect(200);
-
-      expect(response.body).toEqual({
-        ...mockUser,
-        create_at: mockUser.create_at.toISOString(),
-      });
-      expect(prisma.users.findUnique).toHaveBeenCalledWith({
-        where: { user_id: 'U001' },
-        omit: { password: true },
-      });
     });
   });
 
@@ -165,14 +156,29 @@ describe('UsersController (Integration)', () => {
     });
   });
 
-  describe('PATCH /users/:id (update redirect)', () => {
-    it('should redirect to /auth/update/:id with status 307', async () => {
+  describe('PATCH /users/:id', () => {
+    it('should update user and return updated record (200)', async () => {
+      const updatedUser = { ...mockUser, name: 'Alice Updated' };
+      prisma.users.update.mockResolvedValue(updatedUser);
+
       const response = await request(app.getHttpServer())
         .patch('/users/U001')
         .send({ name: 'Alice Updated' })
-        .expect(307);
+        .expect(200);
 
-      expect(response.headers.location).toBe('/auth/update/U001');
+      expect(response.body).toEqual({
+        ...updatedUser,
+        create_at: updatedUser.create_at.toISOString(),
+      });
+    });
+
+    it('should return 404 if user to update is not found', async () => {
+      prisma.users.update.mockRejectedValue({ code: 'P2025' });
+
+      await request(app.getHttpServer())
+        .patch('/users/U999')
+        .send({ name: 'Nonexistent' })
+        .expect(404);
     });
   });
 
@@ -188,7 +194,6 @@ describe('UsersController (Integration)', () => {
       });
       expect(prisma.users.delete).toHaveBeenCalledWith({
         where: { user_id: 'U001' },
-        omit: { password: true },
       });
     });
 

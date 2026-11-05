@@ -61,4 +61,4 @@ import { SearchAndFiltersModule } from './api/search-and-filters/search-and-filt
   controllers: [AppController],
   providers: [AppService, Reflector, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
-export class AppModule { }
+export class AppModule {}

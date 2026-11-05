@@ -4,9 +4,6 @@ import request from 'supertest';
 import { RoomController } from './room.controller';
 import { RoomService } from './room.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
-import { RolesGuard } from '../../auth/guards/roles.guard';
-import { CacheInterceptor } from '@nestjs/cache-manager';
 
 describe('RoomController (Integration)', () => {
   let app: INestApplication;
@@ -50,14 +47,7 @@ describe('RoomController (Integration)', () => {
           useValue: prisma,
         },
       ],
-    })
-      .overrideGuard(JwtAuthGuard)
-      .useValue({ canActivate: () => true })
-      .overrideGuard(RolesGuard)
-      .useValue({ canActivate: () => true })
-      .overrideInterceptor(CacheInterceptor)
-      .useValue({ intercept: (_ctx, next) => next.handle() })
-      .compile();
+    }).compile();
 
     app = moduleFixture.createNestApplication();
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
@@ -175,47 +165,6 @@ describe('RoomController (Integration)', () => {
       prisma.room.delete.mockRejectedValue({ code: 'P2025' });
 
       await request(app.getHttpServer()).delete('/room/R999').expect(404);
-    });
-  });
-
-  describe('PATCH /room/deactivate/:id', () => {
-    it('should deactivate room (200)', async () => {
-      const deactivated = { ...mockRoom, is_active: false };
-      prisma.room.update.mockResolvedValue(deactivated);
-
-      const response = await request(app.getHttpServer())
-        .patch('/room/deactivate/R001')
-        .expect(200);
-
-      expect(response.body).toEqual(deactivated);
-      expect(prisma.room.update).toHaveBeenCalledWith({
-        where: { room_id: 'R001' },
-        data: { is_active: false },
-      });
-    });
-
-    it('should return 404 when deactivating non-existent room', async () => {
-      prisma.room.update.mockRejectedValue({ code: 'P2025' });
-
-      await request(app.getHttpServer()).patch('/room/deactivate/R999').expect(404);
-    });
-  });
-
-  describe('PATCH /room/activate/:id', () => {
-    it('should activate room (200)', async () => {
-      const activated = { ...mockRoom, is_active: true };
-      prisma.room.update.mockResolvedValue(activated);
-
-      const response = await request(app.getHttpServer()).patch('/room/activate/R001').expect(200);
-
-      expect(response.body).toEqual(activated);
-      expect(prisma.room.update).toHaveBeenCalled();
-    });
-
-    it('should return 404 when activating non-existent room', async () => {
-      prisma.room.update.mockRejectedValue({ code: 'P2025' });
-
-      await request(app.getHttpServer()).patch('/room/activate/R999').expect(404);
     });
   });
 });

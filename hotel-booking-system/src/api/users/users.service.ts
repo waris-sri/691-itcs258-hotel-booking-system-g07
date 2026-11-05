@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { PrismaService } from '../../prisma/prisma.service';
-import {UpdateUserDto} from "./dto/update-user.dto";
+import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
@@ -23,7 +23,7 @@ export class UsersService {
   async create(dto: CreateUserDto) {
     this.logger.log(`Creating User: ${dto.name}`);
     try {
-      let create_user = await this.prisma.users.create({
+      const create_user = await this.prisma.users.create({
         data: {
           name: dto.name,
           email: dto.email,
@@ -67,7 +67,7 @@ export class UsersService {
   async remove(user_id: string) {
     this.logger.log(`Deleting User ID: ${user_id}`);
     try {
-      let deleted_user = await this.prisma.users.delete({
+      const deleted_user = await this.prisma.users.delete({
         where: {
           user_id: user_id,
         },
@@ -89,18 +89,19 @@ export class UsersService {
   async update(user_id: string, dto: UpdateUserDto) {
     this.logger.log(`Updating User ID: ${user_id}`);
     try {
-      let updated_user = await this.prisma.users.update({
+      const updated_user = await this.prisma.users.update({
         where: {
           user_id: user_id,
         },
         data: {
-          name: dto.name,
-          email: dto.email,
-          password: dto.password,
-          role: dto.role,
+          name: dto?.name,
+          email: dto?.email,
+          password: dto?.password,
+          role: dto?.role,
         },
       });
-      this.logger.log(`Updated user ${updated_user.name} (ID:${updated_user.user_id}) successfully`,
+      this.logger.log(
+        `Updated user ${updated_user.name} (ID:${updated_user.user_id}) successfully`,
       );
       return updated_user;
     } catch (error: any) {
