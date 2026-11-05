@@ -32,6 +32,7 @@ docker run -d --name hotel-redis --network hotel-net -p 127.0.0.1:6379:6379 redi
 
 ### Then, run the following command to start the project's server in docker.
 ```bash
+# Change the current directory to `hotel-booking-system/` first.
 docker build -t project-hotel_booking .
 docker run -d --name hotel-api --network hotel-net -p 127.0.0.1:8080:3000 --env-file .env project-hotel_booking
 ```

@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -8,20 +14,44 @@ export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
   private readonly logger = new Logger('BookingsService');
 
-  async create(createBookingDto: CreateBookingDto) {
+  async create(createBookingDto: CreateBookingDto, userId: string) {
     this.logger.log(`Creating Booking: ${createBookingDto.room_id}`);
+    const checkIn = new Date(createBookingDto.check_in_datetime);
+    const checkOut = new Date(createBookingDto.check_out_datetime);
+
+    if (checkIn >= checkOut) {
+      this.logger.error(`Check-in date/time must be before check-out date/time`);
+      throw new BadRequestException('Check-in date/time must be before check-out date/time');
+    }
+
+    // prevent from double-booking a room
+    // two date ranges overlap if and only if each one starts before the other ends
+    const conflictingBooking = await this.prisma.booking.findFirst({
+      where: {
+        room_id: createBookingDto.room_id,
+        status: { not: 'Cancelled' }, // ignore cancelled bookings
+        check_in_datetime: { lt: checkOut }, // existing booking starts before the new one ends
+        check_out_datetime: { gt: checkIn }, // existing booking ends after the new one starts
+      },
+    });
+    if (conflictingBooking) {
+      this.logger.error(`Room ${createBookingDto.room_id} is already booked for the selected dates, which are check-in on ${checkIn.toDateString()} at ${checkIn.toLocaleTimeString()}, check-out on ${checkOut.toLocaleDateString()} at ${checkOut.toLocaleTimeString()})`);
+      throw new ConflictException(`Room ${createBookingDto.room_id} is already booked for the selected dates, which are check-in on ${checkIn.toDateString()} at ${checkIn.toLocaleTimeString()}, check-out on ${checkOut.toLocaleDateString()} at ${checkOut.toLocaleTimeString()})`);
+    }
+    
     try {
-      let create_booking = await this.prisma.booking.create({
+      const create_booking = await this.prisma.booking.create({
         data: {
           room_id: createBookingDto.room_id,
-          check_in_datetime: createBookingDto.check_in_datetime,
-          check_out_datetime: createBookingDto.check_out_datetime,
+          user_id: userId,
+          check_in_datetime: checkIn,
+          check_out_datetime: checkOut,
         },
       });
-      this.logger.log(`Created Booking: ${createBookingDto.room_id} successfully`);
+      this.logger.log(`Created Booking of Room ${createBookingDto.room_id} successfully`);
       return create_booking;
     } catch (error: any) {
-      this.logger.error(`Booking ${createBookingDto.room_id} cannot be created`);
+      this.logger.error(`Booking of Room ${createBookingDto.room_id} cannot be created`);
       throw new BadRequestException(error?.message ?? 'Booking failed');
     }
   }
@@ -34,28 +64,28 @@ export class BookingsService {
     });
   }
 
-  async findOne(booking_id: string) {
+  async findOneForUser(booking_id: string, userId: string) {
     this.logger.log(`Finding a booking with Booking ID: ${booking_id}`);
-    return await this.prisma.booking.findUnique({
-      where: { booking_id },
+    const booking = await this.prisma.booking.findFirst({
+      where: { booking_id, user_id: userId },
     });
+    if (!booking) throw new NotFoundException(`Booking with ID ${booking_id} not found`);
+    return booking;
   }
 
-  async update(id: string, updateBookingDto: UpdateBookingDto) {
+  async updateStatus(id: string, updateBookingDto: UpdateBookingDto) {
     this.logger.log(`Updating Booking ID: ${id}`);
     try {
-      let updated_booking = await this.prisma.booking.update({
+      const updated_booking = await this.prisma.booking.update({
         where: {
           booking_id: id,
         },
         data: {
-          room_id: updateBookingDto.room_id,
-          check_in_datetime: updateBookingDto.check_in_datetime,
-          check_out_datetime: updateBookingDto.check_out_datetime,
+          status: updateBookingDto.status,
         },
       });
       this.logger.log(
-        `Updated Booking of Room ID: ${updated_booking.room_id} (Booking ID: ${updated_booking.booking_id}) successfully`,
+        `Updated Booking of Room ID: ${updated_booking.room_id} (Booking ID: ${updated_booking.booking_id}) to ${updateBookingDto.status} successfully`,
       );
       return updated_booking;
     } catch (error: any) {
