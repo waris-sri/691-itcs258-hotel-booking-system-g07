@@ -1,0 +1,32 @@
+name: 691-itcs258-69_section3_group07
+
+services:
+  app:
+    build: ./hotel-booking-system
+    image: 691-itcs258-69_section3_group07
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:3000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+      DIRECT_URL: ${DIRECT_URL:?Set DIRECT_URL}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      REDIS_URL_DOCKER: ${REDIS_URL_DOCKER:?Set REDIS_URL_DOCKER}
+      REDIS_URL_LOCALHOST: ${REDIS_URL_LOCALHOST:?Set REDIS_URL_LOCALHOST}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  redis:
+      image: redis:alpine
+      container_name: hotel-redis
+      restart: always
+      ports:
+        - "6379:6379"
+      volumes:
+        - redis_data:/data
+
+volumes:
+  redis_data:

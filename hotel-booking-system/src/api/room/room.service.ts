@@ -23,9 +23,9 @@ export class RoomService {
       });
       this.logger.log(`Room ${create_room.name} created successfully`);
       return create_room;
-    } catch (error: any) {
-      this.logger.error(`Room cannot be create\n${error.message}`);
-      throw new BadRequestException(error?.message ?? 'Room failed');
+    } catch (e: any) {
+      this.logger.error(`Room cannot be create\n${e.message}`);
+      throw new BadRequestException(e?.message ?? 'Room failed');
     }
   }
 
@@ -53,10 +53,10 @@ export class RoomService {
         },
       });
       this.logger.log(
-        `Deleted room ${deleted_room.name} (ID: ${deleted_room.room_id}) successfully`,
+        `Deleted room ${deleted_room.name} (ID:${deleted_room.room_id}) successfully`,
       );
       return deleted_room;
-    } catch (error: any) {
+    } catch (error) {
       // Prisma throws a specific error code (P2025) if the record is not found
       if (error.code === 'P2025') {
         throw new NotFoundException(`Room with ID ${room_id} not found`);
@@ -82,68 +82,13 @@ export class RoomService {
         },
       });
       this.logger.log(
-        `Updated Room ${updated_room.name} (ID: ${updated_room.room_id}) successfully`,
+        `Updated Room ${updated_room.name} (ID:${updated_room.room_id}) successfully`,
       );
       return updated_room;
-    } catch (error: any) {
+    } catch (error) {
+      // Prisma throws a specific error code (P2025) if the record is not found
       if (error.code === 'P2025') {
         throw new NotFoundException(`Room with ID ${room_id} not found`);
-      }
-      throw error;
-    }
-  }
-
-  async findActive() {
-    this.logger.log(`Finding active room`);
-    const room = await this.prisma.room.findMany({ where: { is_active: true } });
-    if (!room) {
-      this.logger.error(`No active room available`);
-      throw new NotFoundException('No active room available');
-    }
-    return room;
-  }
-
-  async deactivate(id: string) {
-    this.logger.log(`Deactivating Room ID: ${id}`);
-    try {
-      let updated_room = await this.prisma.room.update({
-        where: {
-          room_id: id,
-        },
-        data: {
-          is_active: false,
-        },
-      });
-      this.logger.log(
-        `Deactivated Room ${updated_room.name} (ID: ${updated_room.room_id}) successfully`,
-      );
-      return updated_room;
-    } catch (error: any) {
-      if (error.code === 'P2025') {
-        throw new NotFoundException(`Room with ID ${id} not found`);
-      }
-      throw error;
-    }
-  }
-
-  async activate(id: string) {
-    this.logger.log(`Activating Room ID: ${id}`);
-    try {
-      let updated_room = await this.prisma.room.update({
-        where: {
-          room_id: id,
-        },
-        data: {
-          is_active: false,
-        },
-      });
-      this.logger.log(
-        `Activated Room ${updated_room.name} (ID: ${updated_room.room_id}) successfully`,
-      );
-      return updated_room;
-    } catch (error: any) {
-      if (error.code === 'P2025') {
-        throw new NotFoundException(`Room with ID ${id} not found`);
       }
       throw error;
     }
