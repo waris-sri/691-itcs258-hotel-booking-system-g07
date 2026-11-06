@@ -5,7 +5,7 @@ import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
-describe('RoomController (e2e)', () => {
+describe('RoomsController (e2e)', () => {
   let app: INestApplication<App>;
 
   const mockRoom = {

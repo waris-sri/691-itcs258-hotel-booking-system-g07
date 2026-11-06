@@ -1,11 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
-import { RoomController } from './room.controller';
-import { RoomService } from './room.service';
+import { RoomsController } from './rooms.controller';
+import { RoomsService } from './rooms.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
-describe('RoomController (Integration)', () => {
+describe('RoomsController (Integration)', () => {
   let app: INestApplication;
   let prisma: {
     room: {
@@ -39,9 +39,9 @@ describe('RoomController (Integration)', () => {
     };
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      controllers: [RoomController],
+      controllers: [RoomsController],
       providers: [
-        RoomService,
+        RoomsService,
         {
           provide: PrismaService,
           useValue: prisma,

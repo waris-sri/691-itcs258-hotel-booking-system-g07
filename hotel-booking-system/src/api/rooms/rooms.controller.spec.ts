@@ -1,14 +1,14 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { RoomController } from './room.controller';
-import { RoomService } from './room.service';
+import { RoomsController } from './rooms.controller';
+import { RoomsService } from './rooms.service';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
 
-describe('RoomController', () => {
-  let controller: RoomController;
-  let service: RoomService;
+describe('RoomsController', () => {
+  let controller: RoomsController;
+  let service: RoomsService;
 
-  const mockRoomService = {
+  const mockRoomsService = {
     create: jest.fn(),
     findAll: jest.fn(),
     findOne: jest.fn(),
@@ -18,17 +18,17 @@ describe('RoomController', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      controllers: [RoomController],
+      controllers: [RoomsController],
       providers: [
         {
-          provide: RoomService,
-          useValue: mockRoomService,
+          provide: RoomsService,
+          useValue: mockRoomsService,
         },
       ],
     }).compile();
 
-    controller = module.get<RoomController>(RoomController);
-    service = module.get<RoomService>(RoomService);
+    controller = module.get<RoomsController>(RoomsController);
+    service = module.get<RoomsService>(RoomsService);
   });
 
   afterEach(() => {
@@ -51,7 +51,7 @@ describe('RoomController', () => {
       };
       const expectedResult = { room_id: 'R001', ...createRoomDto };
 
-      mockRoomService.create.mockResolvedValue(expectedResult);
+      mockRoomsService.create.mockResolvedValue(expectedResult);
 
       const result = await controller.create(createRoomDto);
 
@@ -64,7 +64,7 @@ describe('RoomController', () => {
     it('should return an array of rooms', async () => {
       const expectedResult = [{ room_id: 'R001', name: 'Test Room' }];
 
-      mockRoomService.findAll.mockResolvedValue(expectedResult);
+      mockRoomsService.findAll.mockResolvedValue(expectedResult);
 
       const result = await controller.findAll();
 
@@ -78,7 +78,7 @@ describe('RoomController', () => {
       const id = 'R001';
       const expectedResult = { room_id: id, name: 'Test Room' };
 
-      mockRoomService.findOne.mockResolvedValue(expectedResult);
+      mockRoomsService.findOne.mockResolvedValue(expectedResult);
 
       const result = await controller.findOne(id);
 
@@ -93,7 +93,7 @@ describe('RoomController', () => {
       const updateRoomDto: UpdateRoomDto = { name: 'Updated Room' };
       const expectedResult = { room_id: id, ...updateRoomDto };
 
-      mockRoomService.update.mockResolvedValue(expectedResult);
+      mockRoomsService.update.mockResolvedValue(expectedResult);
 
       const result = await controller.update(id, updateRoomDto);
 
@@ -107,7 +107,7 @@ describe('RoomController', () => {
       const id = 'R001';
       const expectedResult = { room_id: id, name: 'Deleted Room' };
 
-      mockRoomService.remove.mockResolvedValue(expectedResult);
+      mockRoomsService.remove.mockResolvedValue(expectedResult);
 
       const result = await controller.remove(id);
 

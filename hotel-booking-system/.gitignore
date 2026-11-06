@@ -26,3 +26,4 @@ lerna-debug.log*
 .tmp
 
 /generated/prisma
+/src/generated/prisma

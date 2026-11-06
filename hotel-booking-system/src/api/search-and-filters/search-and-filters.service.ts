@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { room_status } from '@prisma/client';
+// import { PrismaService } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SearchRoomsQueryDto } from './dto/search-rooms-query.dto';
 
