@@ -2,7 +2,6 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam } from '@nestjs/swagger';
 import { RoomsService } from './rooms.service';
 import { CreateRoomDto } from './dto/create-room.dto';
-import { UpdateUserDto } from '../users/dto/update-user.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
 import { Room } from './entities/room.entity';
 import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
@@ -11,6 +10,7 @@ import { Roles } from '../../auth/guards/roles.decorator';
 import { user_type } from '@prisma/client';
 import { Throttle } from '@nestjs/throttler';
 import { CacheInterceptor } from '@nestjs/cache-manager';
+import { UseGuards, UseInterceptors } from '@nestjs/common';
 
 @ApiTags('Rooms')
 @ApiBearerAuth()
@@ -25,11 +25,13 @@ export class RoomsController {
   @Post()
   create(@Body() createRoomDto: CreateRoomDto) {
     return this.RoomsService.create(createRoomDto);
+    return this.roomsService.create(createRoomDto);
   }
 
   @Get()
   findAll() {
     return this.RoomsService.findAll();
+    return this.roomsService.findAll();
   }
 
   @Roles(user_type.Regular)
@@ -61,6 +63,7 @@ export class RoomsController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.RoomsService.remove(id);
+    return this.roomsService.remove(id);
   }
 
   @Roles(user_type.Admin)
