@@ -2,28 +2,40 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam } from '@nestjs/swagger';
 import { RoomsService } from './rooms.service';
 import { CreateRoomDto } from './dto/create-room.dto';
+import { UpdateUserDto } from '../users/dto/update-user.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
 import { Room } from './entities/room.entity';
+import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
+import { RolesGuard } from '../../auth/guards/roles.guard';
+import { Roles } from '../../auth/guards/roles.decorator';
+import { user_type } from '@prisma/client';
+import { Throttle } from '@nestjs/throttler';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 
 @ApiTags('Rooms')
 @ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('rooms')
+@UseInterceptors(CacheInterceptor)
+@Throttle({ default: { limit: 200, ttl: 10 * 60 * 1000 } })
 export class RoomsController {
-  constructor(private readonly RoomsService: RoomsService) {}
+  constructor(private readonly roomsService: RoomsService) {}
 
+  @Roles(user_type.Admin)
   @Post()
-  @ApiOperation({ summary: 'Create a new room' })
-  @ApiResponse({ status: 201, description: 'Room created successfully.', type: Room })
-  @ApiResponse({ status: 400, description: 'Bad Request - Room cannot be created.' })
   create(@Body() createRoomDto: CreateRoomDto) {
     return this.RoomsService.create(createRoomDto);
   }
 
   @Get()
-  @ApiOperation({ summary: 'Retrieve all rooms' })
-  @ApiResponse({ status: 200, description: 'List of all rooms.', type: [Room] })
   findAll() {
     return this.RoomsService.findAll();
+  }
+
+  @Roles(user_type.Regular)
+  @Get()
+  findActive() {
+    return this.roomsService.findActive();
   }
 
   @Get(':id')
@@ -32,24 +44,34 @@ export class RoomsController {
   @ApiResponse({ status: 200, description: 'Room found successfully.', type: Room })
   @ApiResponse({ status: 404, description: 'Room not found.' })
   findOne(@Param('id') id: string) {
-    return this.RoomsService.findOne(id);
+    return this.roomsService.findOne(id);
   }
 
+  @Roles(user_type.Admin)
   @Patch(':id')
   @ApiOperation({ summary: 'Update room by ID' })
   @ApiParam({ name: 'id', description: 'Room unique identifier', example: 'R001' })
   @ApiResponse({ status: 200, description: 'Room updated successfully.', type: Room })
   @ApiResponse({ status: 404, description: 'Room not found.' })
   update(@Param('id') id: string, @Body() updateRoomDto: UpdateRoomDto) {
-    return this.RoomsService.update(id, updateRoomDto);
+    return this.roomsService.update(id, updateRoomDto);
   }
 
+  @Roles(user_type.Admin)
   @Delete(':id')
-  @ApiOperation({ summary: 'Delete room by ID' })
-  @ApiParam({ name: 'id', description: 'Room unique identifier', example: 'R001' })
-  @ApiResponse({ status: 200, description: 'Room deleted successfully.', type: Room })
-  @ApiResponse({ status: 404, description: 'Room not found.' })
   remove(@Param('id') id: string) {
     return this.RoomsService.remove(id);
+  }
+
+  @Roles(user_type.Admin)
+  @Patch('deactivate/:id')
+  deactivate(@Param('id') id: string) {
+    return this.roomsService.deactivate(id);
+  }
+
+  @Roles(user_type.Admin)
+  @Patch('activate/:id')
+  activate(@Param('id') id: string) {
+    return this.roomsService.activate(id);
   }
 }
