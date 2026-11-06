@@ -24,13 +24,11 @@ export class RoomsController {
   @Roles(user_type.Admin)
   @Post()
   create(@Body() createRoomDto: CreateRoomDto) {
-    return this.RoomsService.create(createRoomDto);
     return this.roomsService.create(createRoomDto);
   }
 
   @Get()
   findAll() {
-    return this.RoomsService.findAll();
     return this.roomsService.findAll();
   }
 
@@ -62,7 +60,6 @@ export class RoomsController {
   @Roles(user_type.Admin)
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.RoomsService.remove(id);
     return this.roomsService.remove(id);
   }
 
