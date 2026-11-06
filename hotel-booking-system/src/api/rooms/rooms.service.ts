@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, Logger, NotFoundException } from '@nes
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
 import { PrismaService } from '../../prisma/prisma.service';
+// import { PrismaService } from '@prisma/client';
 
 @Injectable()
 export class RoomsService {

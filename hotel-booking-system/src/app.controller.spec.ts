@@ -8,6 +8,7 @@ describe('AppController', () => {
 
   const mockAppService = {
     getHello: jest.fn(),
+    getHealth: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -38,6 +39,20 @@ describe('AppController', () => {
       mockAppService.getHello.mockReturnValue('Hello World!');
       expect(appController.getHello()).toBe('Hello World!');
       expect(mockAppService.getHello).toHaveBeenCalled();
+    });
+  });
+
+  describe('getHealth', () => {
+    it('should return the application health', () => {
+      const health = {
+        status: 'ok',
+        app: 'hotel-booking-system',
+        timestamp: new Date().toISOString(),
+      };
+      mockAppService.getHealth.mockReturnValue(health);
+
+      expect(appController.getHealth()).toEqual(health);
+      expect(mockAppService.getHealth).toHaveBeenCalled();
     });
   });
 });
