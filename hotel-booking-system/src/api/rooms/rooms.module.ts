@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { RoomService } from './rooms.service';
-import { RoomController } from './rooms.controller';
+import { RoomsService } from './rooms.service';
+import { RoomsController } from './rooms.controller';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @Module({
-  controllers: [RoomController],
-  providers: [RoomService, PrismaService],
+  controllers: [RoomsController],
+  providers: [RoomsService, PrismaService],
 })
-export class RoomModule {}
+export class RoomsModule {}

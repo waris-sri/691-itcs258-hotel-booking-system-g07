@@ -58,7 +58,7 @@ class BookingEventsInterceptor implements NestInterceptor {
   controllers: [NotificationsController],
   providers: [
     NotificationsService,
-    UsersService, // needed by JwtAuthGuard (same as RoomModule)
+    UsersService, // needed by JwtAuthGuard (same as RoomsModule)
     { provide: APP_INTERCEPTOR, useClass: BookingEventsInterceptor },
   ],
   exports: [NotificationsService],

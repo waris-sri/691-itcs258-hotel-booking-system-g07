@@ -1,12 +1,12 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { RoomService } from './rooms.service';
+import { RoomsService } from './rooms.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
 
-describe('RoomService', () => {
-  let service: RoomService;
+describe('RoomsService', () => {
+  let service: RoomsService;
   let prisma: {
     room: {
       create: jest.Mock;
@@ -40,7 +40,7 @@ describe('RoomService', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        RoomService,
+        RoomsService,
         {
           provide: PrismaService,
           useValue: prisma,
@@ -48,7 +48,7 @@ describe('RoomService', () => {
       ],
     }).compile();
 
-    service = module.get<RoomService>(RoomService);
+    service = module.get<RoomsService>(RoomsService);
   });
 
   afterEach(() => {

@@ -4,7 +4,7 @@ import { UpdateRoomDto } from './dto/update-room.dto';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
-export class RoomService {
+export class RoomsService {
   constructor(private readonly prisma: PrismaService) {}
 
   private readonly logger = new Logger('RoomsService');
