@@ -1,8 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
-import { RoomController } from './room.controller';
-import { RoomService } from './room.service';
+import { RoomController } from './rooms.controller';
+import { RoomService } from './rooms.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
 describe('RoomController (Integration)', () => {

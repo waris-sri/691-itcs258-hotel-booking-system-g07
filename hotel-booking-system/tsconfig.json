@@ -16,7 +16,8 @@
     // "baseUrl": "./",
     // INFO: Use this instead of baseUrl to avoid the error
     "paths": {
-      "*": ["./*"]
+      "*": ["./*"],
+      "prisma-client": ["./src/generated/prisma/client"]
     },
     "incremental": true,
     "skipLibCheck": true,

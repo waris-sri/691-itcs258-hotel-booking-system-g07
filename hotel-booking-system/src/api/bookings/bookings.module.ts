@@ -5,6 +5,7 @@ import { AuthModule } from '../../auth/auth.module';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UsersService } from '../users/users.service';
 import { RoomService } from '../rooms/rooms.service';
+import { PrismaModule } from 'src/prisma/prisma.module';
 
 @Module({
   imports: [AuthModule, PrismaModule], 

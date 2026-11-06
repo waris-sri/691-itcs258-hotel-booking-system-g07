@@ -4,7 +4,7 @@ import { AppService } from './app.service';
 
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './api/users/users.module';
-import { RoomModule } from './api/room/room.module';
+import { RoomModule } from './api/rooms/rooms.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD, Reflector } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
