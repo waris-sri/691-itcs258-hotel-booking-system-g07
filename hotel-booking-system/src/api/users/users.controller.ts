@@ -1,62 +1,83 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Redirect,
+  Req,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { User } from './entities/user.entity';
+import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
+import { Roles } from '../../auth/guards/roles.decorator';
+import { RolesGuard } from '../../auth/guards/roles.guard';
+import { user_type } from '@prisma/client';
+import { Public } from '../../auth/guards/public.decorator';
+import { Throttle } from '@nestjs/throttler';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 
-@ApiTags('Users')
-@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('users')
+@UseInterceptors(CacheInterceptor)
+@Throttle({ default: { limit: 200, ttl: 10 * 60 * 1000 } })
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @Public()
   @Post()
-  @ApiOperation({ summary: 'Create a new user' })
-  @ApiResponse({ status: 201, description: 'User created successfully.', type: User })
-  @ApiResponse({ status: 400, description: 'Bad Request - User cannot be created.' })
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
+  @Redirect('/auth/register', 307)
+  register() {
+    this.usersService.register();
   }
 
+  @Public()
+  @Post('/login')
+  @Redirect('/auth/login', 307)
+  login() {
+    this.usersService.login();
+  }
+
+  @Roles(user_type.Admin)
   @Get()
-  @ApiOperation({ summary: 'Retrieve all users' })
-  @ApiResponse({ status: 200, description: 'List of all users.', type: [User] })
   findAll() {
     return this.usersService.findAll();
   }
 
+  @Roles(user_type.Admin)
   @Get('/admin')
-  @ApiOperation({ summary: 'Retrieve all admin users' })
-  @ApiResponse({ status: 200, description: 'List of all admin users.', type: [User] })
-  @ApiResponse({ status: 404, description: 'Admin users not found.' })
   findAdmin() {
     return this.usersService.findAdmin();
   }
 
+  @Get('/profile')
+  findProfile(@Req() req) {
+    // console.log(req.user);
+    return this.usersService.findProfile(req.user.user_id);
+  }
+
   @Get(':id')
-  @ApiOperation({ summary: 'Get user by ID' })
-  @ApiParam({ name: 'id', description: 'User unique identifier', example: 'U001' })
-  @ApiResponse({ status: 200, description: 'User found successfully.', type: User })
-  @ApiResponse({ status: 404, description: 'User not found.' })
   findOne(@Param('id') id: string) {
     return this.usersService.findOne(id);
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Update user by ID' })
-  @ApiParam({ name: 'id', description: 'User unique identifier', example: 'U001' })
-  @ApiResponse({ status: 200, description: 'User updated successfully.', type: User })
-  @ApiResponse({ status: 404, description: 'User not found.' })
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.usersService.update(id, updateUserDto);
+  @Redirect() // Leave empty, the return object overrides it
+  async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+    await this.usersService.update(id);
+
+    return {
+      url: `/auth/update/${id}`,
+      statusCode: 307,
+    };
   }
 
+  @Roles(user_type.Admin)
   @Delete(':id')
-  @ApiOperation({ summary: 'Delete user by ID' })
-  @ApiParam({ name: 'id', description: 'User unique identifier', example: 'U001' })
-  @ApiResponse({ status: 200, description: 'User deleted successfully.', type: User })
-  @ApiResponse({ status: 404, description: 'User not found.' })
   remove(@Param('id') id: string) {
     return this.usersService.remove(id);
   }
