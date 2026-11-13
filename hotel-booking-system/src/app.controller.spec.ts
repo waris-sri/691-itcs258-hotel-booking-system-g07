@@ -8,7 +8,7 @@ describe('AppController', () => {
 
   const mockAppService = {
     getHello: jest.fn(),
-    getHealth: jest.fn(),
+    health: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -46,13 +46,13 @@ describe('AppController', () => {
     it('should return the application health', () => {
       const health = {
         status: 'ok',
-        app: 'hotel-booking-system',
-        timestamp: new Date().toISOString(),
+        database: 'connected',
+        framework: 'nestjs',
       };
-      mockAppService.getHealth.mockReturnValue(health);
+      mockAppService.health.mockReturnValue(health);
 
       expect(appController.health()).toEqual(health);
-      expect(mockAppService.getHealth).toHaveBeenCalled();
+      expect(mockAppService.health).toHaveBeenCalled();
     });
   });
 });
