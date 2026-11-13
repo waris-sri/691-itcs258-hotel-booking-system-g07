@@ -1,12 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { SearchAndFiltersService } from './search-and-filters.service';
+import { PrismaService } from '../../prisma/prisma.service';
 
 describe('SearchAndFiltersService', () => {
   let service: SearchAndFiltersService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [SearchAndFiltersService],
+      providers: [SearchAndFiltersService, PrismaService],
     }).compile();
 
     service = module.get<SearchAndFiltersService>(SearchAndFiltersService);
