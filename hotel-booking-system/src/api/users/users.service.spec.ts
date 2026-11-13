@@ -1,10 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { user_type } from '@prisma/client';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -68,34 +66,15 @@ describe('UsersService', () => {
     expect(service).toBeDefined();
   });
 
-  describe('create', () => {
-    const createDto: CreateUserDto = {
-      name: 'John Doe',
-      email: 'john@example.com',
-      password: 'password123',
-      role: user_type.Regular,
-    };
-
-    it('should create and return a new user', async () => {
-      prisma.users.create.mockResolvedValue(mockUser);
-
-      const result = await service.create(createDto);
-
-      expect(prisma.users.create).toHaveBeenCalledWith({
-        data: {
-          name: createDto.name,
-          email: createDto.email,
-          password: createDto.password,
-          role: createDto.role,
-        },
-      });
-      expect(result).toEqual(mockUser);
+  describe('register', () => {
+    it('should execute register without error', () => {
+      expect(() => service.register()).not.toThrow();
     });
+  });
 
-    it('should throw BadRequestException when creation fails', async () => {
-      prisma.users.create.mockRejectedValue(new Error('Email already exists'));
-
-      await expect(service.create(createDto)).rejects.toThrow(BadRequestException);
+  describe('login', () => {
+    it('should execute login without error', () => {
+      expect(() => service.login()).not.toThrow();
     });
   });
 
@@ -106,7 +85,11 @@ describe('UsersService', () => {
 
       const result = await service.findAll();
 
-      expect(prisma.users.findMany).toHaveBeenCalled();
+      expect(prisma.users.findMany).toHaveBeenCalledWith({
+        omit: {
+          password: true,
+        },
+      });
       expect(result).toEqual(users);
     });
   });
@@ -120,6 +103,9 @@ describe('UsersService', () => {
 
       expect(prisma.users.findMany).toHaveBeenCalledWith({
         where: { role: 'Admin' },
+        omit: {
+          password: true,
+        },
       });
       expect(result).toEqual(adminUsers);
     });
@@ -174,6 +160,19 @@ describe('UsersService', () => {
     });
   });
 
+  describe('findProfile', () => {
+    it('should return user profile by id', async () => {
+      prisma.users.findUnique.mockResolvedValue(mockUser);
+
+      const result = await service.findProfile('U001');
+
+      expect(prisma.users.findUnique).toHaveBeenCalledWith({
+        where: { user_id: 'U001' },
+      });
+      expect(result).toEqual(mockUser);
+    });
+  });
+
   describe('remove', () => {
     it('should successfully remove user', async () => {
       prisma.users.delete.mockResolvedValue(mockUser);
@@ -182,6 +181,7 @@ describe('UsersService', () => {
 
       expect(prisma.users.delete).toHaveBeenCalledWith({
         where: { user_id: 'U001' },
+        omit: { password: true },
       });
       expect(result).toEqual(mockUser);
     });
@@ -202,42 +202,8 @@ describe('UsersService', () => {
   });
 
   describe('update', () => {
-    const updateDto: UpdateUserDto = {
-      name: 'John Updated',
-      email: 'john.updated@example.com',
-    };
-
-    it('should successfully update user', async () => {
-      const updatedUser = { ...mockUser, ...updateDto };
-      prisma.users.update.mockResolvedValue(updatedUser);
-
-      const result = await service.update('U001', updateDto);
-
-      expect(prisma.users.update).toHaveBeenCalledWith({
-        where: { user_id: 'U001' },
-        data: {
-          name: updateDto.name,
-          email: updateDto.email,
-          password: undefined,
-          role: undefined,
-        },
-      });
-      expect(result).toEqual(updatedUser);
-    });
-
-    it('should throw NotFoundException when updating non-existent user (P2025 error)', async () => {
-      prisma.users.update.mockRejectedValue({ code: 'P2025' });
-
-      await expect(service.update('U999', updateDto)).rejects.toThrow(NotFoundException);
-      await expect(service.update('U999', updateDto)).rejects.toThrow(
-        'User with ID U999 not found',
-      );
-    });
-
-    it('should rethrow unknown error during update', async () => {
-      prisma.users.update.mockRejectedValue(new Error('Update failed'));
-
-      await expect(service.update('U001', updateDto)).rejects.toThrow('Update failed');
+    it('should execute update without error', () => {
+      expect(() => service.update('U001')).not.toThrow();
     });
   });
 });

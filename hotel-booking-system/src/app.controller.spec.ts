@@ -51,7 +51,7 @@ describe('AppController', () => {
       };
       mockAppService.getHealth.mockReturnValue(health);
 
-      expect(appController.getHealth()).toEqual(health);
+      expect(appController.health()).toEqual(health);
       expect(mockAppService.getHealth).toHaveBeenCalled();
     });
   });

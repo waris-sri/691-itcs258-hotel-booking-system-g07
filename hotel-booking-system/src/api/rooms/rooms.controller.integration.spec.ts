@@ -4,6 +4,9 @@ import request from 'supertest';
 import { RoomsController } from './rooms.controller';
 import { RoomsService } from './rooms.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
+import { RolesGuard } from '../../auth/guards/roles.guard';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 
 describe('RoomsController (Integration)', () => {
   let app: INestApplication;
@@ -47,7 +50,14 @@ describe('RoomsController (Integration)', () => {
           useValue: prisma,
         },
       ],
-    }).compile();
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .overrideGuard(RolesGuard)
+      .useValue({ canActivate: () => true })
+      .overrideInterceptor(CacheInterceptor)
+      .useValue({ intercept: (_ctx: any, next: any) => next.handle() })
+      .compile();
 
     app = moduleFixture.createNestApplication();
     app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
@@ -55,14 +65,16 @@ describe('RoomsController (Integration)', () => {
   });
 
   afterAll(async () => {
-    await app.close();
+    if (app) {
+      await app.close();
+    }
   });
 
   afterEach(() => {
     jest.clearAllMocks();
   });
 
-  describe('POST /room', () => {
+  describe('POST /rooms', () => {
     it('should create and return a new room (201)', async () => {
       prisma.room.create.mockResolvedValue(mockRoom);
 
@@ -75,7 +87,7 @@ describe('RoomsController (Integration)', () => {
         is_active: true,
       };
 
-      const response = await request(app.getHttpServer()).post('/room').send(payload).expect(201);
+      const response = await request(app.getHttpServer()).post('/rooms').send(payload).expect(201);
 
       expect(response.body).toEqual(mockRoom);
       expect(prisma.room.create).toHaveBeenCalled();
@@ -85,7 +97,7 @@ describe('RoomsController (Integration)', () => {
       prisma.room.create.mockRejectedValue(new Error('Database error'));
 
       await request(app.getHttpServer())
-        .post('/room')
+        .post('/rooms')
         .send({
           name: 'Invalid Room',
           capacity: 1,
@@ -95,22 +107,22 @@ describe('RoomsController (Integration)', () => {
     });
   });
 
-  describe('GET /room', () => {
+  describe('GET /rooms', () => {
     it('should return an array of rooms (200)', async () => {
       prisma.room.findMany.mockResolvedValue([mockRoom]);
 
-      const response = await request(app.getHttpServer()).get('/room').expect(200);
+      const response = await request(app.getHttpServer()).get('/rooms').expect(200);
 
       expect(response.body).toEqual([mockRoom]);
       expect(prisma.room.findMany).toHaveBeenCalled();
     });
   });
 
-  describe('GET /room/:id', () => {
+  describe('GET /rooms/:id', () => {
     it('should return a single room by id (200)', async () => {
       prisma.room.findUnique.mockResolvedValue(mockRoom);
 
-      const response = await request(app.getHttpServer()).get('/room/R001').expect(200);
+      const response = await request(app.getHttpServer()).get('/rooms/R001').expect(200);
 
       expect(response.body).toEqual(mockRoom);
       expect(prisma.room.findUnique).toHaveBeenCalledWith({
@@ -121,17 +133,17 @@ describe('RoomsController (Integration)', () => {
     it('should return 404 when room is not found', async () => {
       prisma.room.findUnique.mockResolvedValue(null);
 
-      await request(app.getHttpServer()).get('/room/R999').expect(404);
+      await request(app.getHttpServer()).get('/rooms/R999').expect(404);
     });
   });
 
-  describe('PATCH /room/:id', () => {
+  describe('PATCH /rooms/:id', () => {
     it('should update room details (200)', async () => {
       const updated = { ...mockRoom, name: 'Renovated Suite' };
       prisma.room.update.mockResolvedValue(updated);
 
       const response = await request(app.getHttpServer())
-        .patch('/room/R001')
+        .patch('/rooms/R001')
         .send({ name: 'Renovated Suite' })
         .expect(200);
 
@@ -143,17 +155,17 @@ describe('RoomsController (Integration)', () => {
       prisma.room.update.mockRejectedValue({ code: 'P2025' });
 
       await request(app.getHttpServer())
-        .patch('/room/R999')
+        .patch('/rooms/R999')
         .send({ name: 'Nonexistent' })
         .expect(404);
     });
   });
 
-  describe('DELETE /room/:id', () => {
+  describe('DELETE /rooms/:id', () => {
     it('should delete a room (200)', async () => {
       prisma.room.delete.mockResolvedValue(mockRoom);
 
-      const response = await request(app.getHttpServer()).delete('/room/R001').expect(200);
+      const response = await request(app.getHttpServer()).delete('/rooms/R001').expect(200);
 
       expect(response.body).toEqual(mockRoom);
       expect(prisma.room.delete).toHaveBeenCalledWith({
@@ -164,7 +176,7 @@ describe('RoomsController (Integration)', () => {
     it('should return 404 if room to delete is not found', async () => {
       prisma.room.delete.mockRejectedValue({ code: 'P2025' });
 
-      await request(app.getHttpServer()).delete('/room/R999').expect(404);
+      await request(app.getHttpServer()).delete('/rooms/R999').expect(404);
     });
   });
 });

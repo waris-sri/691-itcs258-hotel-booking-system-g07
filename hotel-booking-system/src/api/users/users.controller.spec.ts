@@ -2,17 +2,21 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 import { user_type } from '@prisma/client';
-import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
+import { RolesGuard } from '../../auth/guards/roles.guard';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 
 describe('UsersController', () => {
   let controller: UsersController;
   let service: UsersService;
 
   const mockUsersService = {
-    create: jest.fn(),
+    register: jest.fn(),
+    login: jest.fn(),
     findAll: jest.fn(),
     findAdmin: jest.fn(),
+    findProfile: jest.fn(),
     findOne: jest.fn(),
     update: jest.fn(),
     remove: jest.fn(),
@@ -34,7 +38,14 @@ describe('UsersController', () => {
           useValue: mockUsersService,
         },
       ],
-    }).compile();
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .overrideGuard(RolesGuard)
+      .useValue({ canActivate: () => true })
+      .overrideInterceptor(CacheInterceptor)
+      .useValue({ intercept: (_ctx: any, next: any) => next.handle() })
+      .compile();
 
     controller = module.get<UsersController>(UsersController);
     service = module.get<UsersService>(UsersService);
@@ -48,21 +59,19 @@ describe('UsersController', () => {
     expect(controller).toBeDefined();
   });
 
-  describe('create', () => {
-    it('should create and return a new user', async () => {
-      const createDto: CreateUserDto = {
-        name: 'Test User',
-        email: 'test@example.com',
-        password: 'password123',
-        role: user_type.Regular,
-      };
+  describe('register', () => {
+    it('should call usersService.register', () => {
+      controller.register();
 
-      mockUsersService.create.mockResolvedValue(mockUser);
+      expect(service.register).toHaveBeenCalled();
+    });
+  });
 
-      const result = await controller.create(createDto);
+  describe('login', () => {
+    it('should call usersService.login', () => {
+      controller.login();
 
-      expect(service.create).toHaveBeenCalledWith(createDto);
-      expect(result).toEqual(mockUser);
+      expect(service.login).toHaveBeenCalled();
     });
   });
 
@@ -90,6 +99,18 @@ describe('UsersController', () => {
     });
   });
 
+  describe('findProfile', () => {
+    it('should return profile of logged-in user', async () => {
+      mockUsersService.findProfile.mockResolvedValue(mockUser);
+
+      const req = { user: { user_id: 'U001' } };
+      const result = await controller.findProfile(req);
+
+      expect(service.findProfile).toHaveBeenCalledWith('U001');
+      expect(result).toEqual(mockUser);
+    });
+  });
+
   describe('findOne', () => {
     it('should return user by id', async () => {
       mockUsersService.findOne.mockResolvedValue(mockUser);
@@ -102,15 +123,16 @@ describe('UsersController', () => {
   });
 
   describe('update', () => {
-    it('should call usersService.update and return updated user', async () => {
+    it('should call usersService.update and return redirect object', async () => {
       const updateDto: UpdateUserDto = { name: 'Updated Name' };
-      const updatedUser = { ...mockUser, name: 'Updated Name' };
-      mockUsersService.update.mockResolvedValue(updatedUser);
 
       const result = await controller.update('U001', updateDto);
 
-      expect(service.update).toHaveBeenCalledWith('U001', updateDto);
-      expect(result).toEqual(updatedUser);
+      expect(service.update).toHaveBeenCalledWith('U001');
+      expect(result).toEqual({
+        url: '/auth/update/U001',
+        statusCode: 307,
+      });
     });
   });
 

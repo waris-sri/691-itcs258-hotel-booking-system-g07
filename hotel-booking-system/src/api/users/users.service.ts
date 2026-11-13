@@ -1,10 +1,21 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 // import { PrismaService } from '@prisma/client';
-import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
+  /** Used by JwtAuthGuard: loads the logged-in user (without the password). */
+  async checkUser(user_id: string) {
+    const user = await this.prisma.users.findUnique({
+      where: { user_id },
+      omit: { password: true },
+    });
+    if (!user) {
+      this.logger.error(`User ${user_id} not found`);
+      throw new NotFoundException('User Not Found');
+    }
+    return user;
+  }
   constructor(private readonly prisma: PrismaService) {}
 
   private readonly logger = new Logger('UsersService');
@@ -42,7 +53,12 @@ export class UsersService {
 
   async findOne(user_id: string) {
     this.logger.log(`Finding User ${user_id}`);
-    return this.checkUser(user_id);
+    const user = await this.prisma.users.findUnique({ where: { user_id } });
+    if (!user) {
+      this.logger.error(`User ${user_id} not found`);
+      throw new NotFoundException('User Not Found');
+    }
+    return user;
   }
 
   async remove(user_id: string) {
@@ -76,19 +92,5 @@ export class UsersService {
 
   findProfile(id: string) {
     return this.findOne(id);
-  }
-
-  async checkUser(user_id: string) {
-    const user = await this.prisma.users.findUnique({
-      where: { user_id },
-      omit: {
-        password: true,
-      },
-    });
-    if (!user) {
-      this.logger.error(`User ${user_id} not found`);
-      throw new NotFoundException('User Not Found');
-    }
-    return user;
   }
 }
