@@ -6,7 +6,7 @@
   "experimentalTernaries": true,
   "jsxSingleQuote": true,
   "proseWrap": "always",
-  "quoteProps": "as-needed",
+  "quoteProps": "consistent",
   "semi": true,
   "singleAttributePerLine": true,
   "singleQuote": true,
