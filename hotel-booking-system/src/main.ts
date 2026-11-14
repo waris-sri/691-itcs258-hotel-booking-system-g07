@@ -8,7 +8,7 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle('Hotel Booking System API')
     .setDescription(
-      'API documentation for Auth, Users, Room, System Behavior, Search & Filters, and Notifications',
+      'API documentation for Auth, Users, Room, System Behavior, Search & Filters, and Notifications'
     )
     .setVersion('1.0')
     .addBearerAuth()

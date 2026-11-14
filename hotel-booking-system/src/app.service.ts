@@ -7,7 +7,7 @@ import { PrismaService } from './prisma/prisma.service';
 export class AppService {
   constructor(
     private readonly database: DatabaseService,
-    private readonly prisma: PrismaService,
+    private readonly prisma: PrismaService
   ) {}
 
   private readonly logger = new Logger('UsersService');
@@ -24,7 +24,7 @@ export class AppService {
     } catch {
       throw new HttpException(
         { status: 'error', database: 'unavailable', framework: 'nestjs' },
-        503,
+        503
       );
     }
   }

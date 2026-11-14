@@ -20,7 +20,14 @@ import { user_type } from '@prisma/client';
 import { Public } from '../../auth/guards/public.decorator';
 import { Throttle } from '@nestjs/throttler';
 import { CacheInterceptor } from '@nestjs/cache-manager';
-import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { User } from './entities/user.entity';
 
 @ApiTags('Users')
@@ -35,9 +42,19 @@ export class UsersController {
   @Public()
   @Post()
   @ApiOperation({ summary: 'Create a new user (redirects to /auth/register)' })
-  @ApiResponse({ status: 201, description: 'User created successfully.', type: User })
-  @ApiResponse({ status: 307, description: 'Redirect to auth registration endpoint.' })
-  @ApiResponse({ status: 400, description: 'Bad Request - User cannot be created.' })
+  @ApiResponse({
+    status: 201,
+    description: 'User created successfully.',
+    type: User,
+  })
+  @ApiResponse({
+    status: 307,
+    description: 'Redirect to auth registration endpoint.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request - User cannot be created.',
+  })
   @Redirect('/auth/register', 307)
   register() {
     this.usersService.register();
@@ -47,7 +64,10 @@ export class UsersController {
   @Post('/login')
   @ApiOperation({ summary: 'Login user (redirects to /auth/login)' })
   @ApiResponse({ status: 307, description: 'Redirect to auth login endpoint.' })
-  @ApiResponse({ status: 400, description: 'Bad Request - Invalid credentials.' })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request - Invalid credentials.',
+  })
   @Redirect('/auth/login', 307)
   login() {
     this.usersService.login();
@@ -57,8 +77,14 @@ export class UsersController {
   @Get()
   @ApiOperation({ summary: 'Retrieve all users' })
   @ApiResponse({ status: 200, description: 'List of all users.', type: [User] })
-  @ApiResponse({ status: 401, description: 'Unauthorized - Missing or invalid token.' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Admin access required.' })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Missing or invalid token.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Admin access required.',
+  })
   findAll() {
     return this.usersService.findAll();
   }
@@ -66,9 +92,19 @@ export class UsersController {
   @Roles(user_type.Admin)
   @Get('/admin')
   @ApiOperation({ summary: 'Retrieve all admin users' })
-  @ApiResponse({ status: 200, description: 'List of all admin users.', type: [User] })
-  @ApiResponse({ status: 401, description: 'Unauthorized - Missing or invalid token.' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Admin access required.' })
+  @ApiResponse({
+    status: 200,
+    description: 'List of all admin users.',
+    type: [User],
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Missing or invalid token.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Admin access required.',
+  })
   @ApiResponse({ status: 404, description: 'Admin users not found.' })
   findAdmin() {
     return this.usersService.findAdmin();
@@ -76,8 +112,15 @@ export class UsersController {
 
   @Get('/profile')
   @ApiOperation({ summary: 'Retrieve current user profile' })
-  @ApiResponse({ status: 200, description: 'User profile retrieved successfully.', type: User })
-  @ApiResponse({ status: 401, description: 'Unauthorized - Missing or invalid token.' })
+  @ApiResponse({
+    status: 200,
+    description: 'User profile retrieved successfully.',
+    type: User,
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Missing or invalid token.',
+  })
   @ApiResponse({ status: 404, description: 'User not found.' })
   findProfile(@Req() req) {
     return this.usersService.findProfile(req.user.user_id);
@@ -85,21 +128,48 @@ export class UsersController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get user by ID' })
-  @ApiParam({ name: 'id', description: 'User unique identifier', example: 'U001' })
-  @ApiResponse({ status: 200, description: 'User found successfully.', type: User })
-  @ApiResponse({ status: 401, description: 'Unauthorized - Missing or invalid token.' })
+  @ApiParam({
+    name: 'id',
+    description: 'User unique identifier',
+    example: 'U001',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'User found successfully.',
+    type: User,
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Missing or invalid token.',
+  })
   @ApiResponse({ status: 404, description: 'User not found.' })
   findOne(@Param('id') id: string) {
     return this.usersService.findOne(id);
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Update user by ID (redirects to /auth/update/:id)' })
-  @ApiParam({ name: 'id', description: 'User unique identifier', example: 'U001' })
+  @ApiOperation({
+    summary: 'Update user by ID (redirects to /auth/update/:id)',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'User unique identifier',
+    example: 'U001',
+  })
   @ApiBody({ type: UpdateUserDto, description: 'User fields to update' })
-  @ApiResponse({ status: 200, description: 'User updated successfully.', type: User })
-  @ApiResponse({ status: 307, description: 'Redirect to auth update endpoint.' })
-  @ApiResponse({ status: 401, description: 'Unauthorized - Missing or invalid token.' })
+  @ApiResponse({
+    status: 200,
+    description: 'User updated successfully.',
+    type: User,
+  })
+  @ApiResponse({
+    status: 307,
+    description: 'Redirect to auth update endpoint.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Missing or invalid token.',
+  })
   @ApiResponse({ status: 404, description: 'User not found.' })
   @Redirect() // Leave empty, the return object overrides it
   async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
@@ -114,10 +184,24 @@ export class UsersController {
   @Roles(user_type.Admin)
   @Delete(':id')
   @ApiOperation({ summary: 'Delete user by ID' })
-  @ApiParam({ name: 'id', description: 'User unique identifier', example: 'U001' })
-  @ApiResponse({ status: 200, description: 'User deleted successfully.', type: User })
-  @ApiResponse({ status: 401, description: 'Unauthorized - Missing or invalid token.' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Admin access required.' })
+  @ApiParam({
+    name: 'id',
+    description: 'User unique identifier',
+    example: 'U001',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'User deleted successfully.',
+    type: User,
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Missing or invalid token.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Admin access required.',
+  })
   @ApiResponse({ status: 404, description: 'User not found.' })
   remove(@Param('id') id: string) {
     return this.usersService.remove(id);

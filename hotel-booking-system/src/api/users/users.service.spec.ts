@@ -114,7 +114,9 @@ describe('UsersService', () => {
       prisma.users.findMany.mockResolvedValue([]);
 
       await expect(service.findAdmin()).rejects.toThrow(NotFoundException);
-      await expect(service.findAdmin()).rejects.toThrow('Admin Users Not Found');
+      await expect(service.findAdmin()).rejects.toThrow(
+        'Admin Users Not Found'
+      );
     });
   });
 
@@ -135,7 +137,9 @@ describe('UsersService', () => {
     it('should throw NotFoundException when user not found in checkUser', async () => {
       prisma.users.findUnique.mockResolvedValue(null);
 
-      await expect(service.checkUser('U999')).rejects.toThrow(NotFoundException);
+      await expect(service.checkUser('U999')).rejects.toThrow(
+        NotFoundException
+      );
       await expect(service.checkUser('U999')).rejects.toThrow('User Not Found');
     });
   });
@@ -190,14 +194,18 @@ describe('UsersService', () => {
       prisma.users.delete.mockRejectedValue({ code: 'P2025' });
 
       await expect(service.remove('U999')).rejects.toThrow(NotFoundException);
-      await expect(service.remove('U999')).rejects.toThrow('User with ID U999 not found');
+      await expect(service.remove('U999')).rejects.toThrow(
+        'User with ID U999 not found'
+      );
     });
 
     it('should rethrow unknown database error', async () => {
       const dbError = new Error('Database connection failed');
       prisma.users.delete.mockRejectedValue(dbError);
 
-      await expect(service.remove('U001')).rejects.toThrow('Database connection failed');
+      await expect(service.remove('U001')).rejects.toThrow(
+        'Database connection failed'
+      );
     });
   });
 

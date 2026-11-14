@@ -57,7 +57,10 @@ export class BookingsController {
 
   @Roles(user_type.Admin)
   @Patch(':bookingId')
-  updateBooking(@Param('bookingId') bookingId: string, @Body() updateBookingDto: UpdateBookingDto) {
+  updateBooking(
+    @Param('bookingId') bookingId: string,
+    @Body() updateBookingDto: UpdateBookingDto
+  ) {
     return this.bookingsService.updateStatus(bookingId, updateBookingDto);
   }
 

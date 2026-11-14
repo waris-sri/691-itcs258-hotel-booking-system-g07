@@ -88,15 +88,21 @@ describe('RoomsService', () => {
     });
 
     it('should throw BadRequestException when room creation fails with Error object', async () => {
-      prisma.room.create.mockRejectedValue(new Error('Database unique constraint failed'));
+      prisma.room.create.mockRejectedValue(
+        new Error('Database unique constraint failed')
+      );
 
-      await expect(service.create(createDto)).rejects.toThrow(BadRequestException);
+      await expect(service.create(createDto)).rejects.toThrow(
+        BadRequestException
+      );
     });
 
     it('should throw BadRequestException with fallback message when non-Error thrown', async () => {
       prisma.room.create.mockRejectedValue('String error');
 
-      await expect(service.create(createDto)).rejects.toThrow(BadRequestException);
+      await expect(service.create(createDto)).rejects.toThrow(
+        BadRequestException
+      );
     });
   });
 
@@ -148,14 +154,18 @@ describe('RoomsService', () => {
       prisma.room.delete.mockRejectedValue({ code: 'P2025' });
 
       await expect(service.remove('R999')).rejects.toThrow(NotFoundException);
-      await expect(service.remove('R999')).rejects.toThrow('Room with ID R999 not found');
+      await expect(service.remove('R999')).rejects.toThrow(
+        'Room with ID R999 not found'
+      );
     });
 
     it('should rethrow unknown errors', async () => {
       const dbError = new Error('Database connection failed');
       prisma.room.delete.mockRejectedValue(dbError);
 
-      await expect(service.remove('R001')).rejects.toThrow('Database connection failed');
+      await expect(service.remove('R001')).rejects.toThrow(
+        'Database connection failed'
+      );
     });
   });
 
@@ -192,9 +202,11 @@ describe('RoomsService', () => {
     it('should throw NotFoundException when updating non-existent room (P2025 error)', async () => {
       prisma.room.update.mockRejectedValue({ code: 'P2025' });
 
-      await expect(service.update('R999', updateDto)).rejects.toThrow(NotFoundException);
       await expect(service.update('R999', updateDto)).rejects.toThrow(
-        'Room with ID R999 not found',
+        NotFoundException
+      );
+      await expect(service.update('R999', updateDto)).rejects.toThrow(
+        'Room with ID R999 not found'
       );
     });
 
@@ -202,7 +214,9 @@ describe('RoomsService', () => {
       const error = new Error('Unexpected DB error');
       prisma.room.update.mockRejectedValue(error);
 
-      await expect(service.update('R001', updateDto)).rejects.toThrow('Unexpected DB error');
+      await expect(service.update('R001', updateDto)).rejects.toThrow(
+        'Unexpected DB error'
+      );
     });
   });
 });

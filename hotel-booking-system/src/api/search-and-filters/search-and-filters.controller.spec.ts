@@ -24,7 +24,7 @@ describe('SearchAndFiltersController', () => {
     }).compile();
 
     controller = module.get<SearchAndFiltersController>(
-      SearchAndFiltersController,
+      SearchAndFiltersController
     );
   });
 

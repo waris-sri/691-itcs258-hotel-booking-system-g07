@@ -20,18 +20,27 @@ export class AuthController {
 
   @Post('register')
   @ApiOperation({ summary: 'Register a new user account' })
-  @ApiResponse({ status: 201, description: 'User registered successfully.', type: User })
+  @ApiResponse({
+    status: 201,
+    description: 'User registered successfully.',
+    type: User,
+  })
   @ApiResponse({
     status: 400,
     description: 'Bad Request - Failed to create user or invalid input.',
   })
-  @ApiResponse({ status: 409, description: 'Conflict - User with email already exists.' })
+  @ApiResponse({
+    status: 409,
+    description: 'Conflict - User with email already exists.',
+  })
   async register(@Body() registerUserDto: CreateUserDto) {
     return this.authService.register(registerUserDto);
   }
 
   @Post('login')
-  @ApiOperation({ summary: 'Log in with email and password to obtain JWT access token' })
+  @ApiOperation({
+    summary: 'Log in with email and password to obtain JWT access token',
+  })
   @ApiBody({
     type: LoginDto,
     description: 'User login credentials with email and password',
@@ -64,17 +73,33 @@ export class AuthController {
       },
     },
   })
-  @ApiResponse({ status: 401, description: 'Unauthorized - Incorrect password.' })
-  @ApiResponse({ status: 400, description: 'Bad Request - User not found or invalid input.' })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Incorrect password.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request - User not found or invalid input.',
+  })
   async login(@Body() loginUserDto: LoginDto) {
     return this.authService.login(loginUserDto);
   }
 
   @Patch('update/:id')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Update user authentication and profile details by ID' })
-  @ApiParam({ name: 'id', description: 'User unique identifier', example: 'U001' })
-  @ApiResponse({ status: 200, description: 'User updated successfully.', type: User })
+  @ApiOperation({
+    summary: 'Update user authentication and profile details by ID',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'User unique identifier',
+    example: 'U001',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'User updated successfully.',
+    type: User,
+  })
   @ApiResponse({ status: 404, description: 'User with ID not found.' })
   async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return this.authService.update(id, updateUserDto);

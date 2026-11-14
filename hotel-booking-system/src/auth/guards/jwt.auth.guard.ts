@@ -9,7 +9,7 @@ export class JwtAuthGuard implements CanActivate {
   constructor(
     private jwtService: JwtService,
     private usersService: UsersService,
-    private reflector: Reflector,
+    private reflector: Reflector
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -27,7 +27,9 @@ export class JwtAuthGuard implements CanActivate {
     if (!authHeader) return false;
     const [, token] = authHeader.split(' ');
     try {
-      const payload = this.jwtService.verify(token, { secret: process.env.JWT_SECRET });
+      const payload = this.jwtService.verify(token, {
+        secret: process.env.JWT_SECRET,
+      });
       const user = await this.usersService.checkUser(payload.sub);
       if (!user) return false;
       request.user = user;

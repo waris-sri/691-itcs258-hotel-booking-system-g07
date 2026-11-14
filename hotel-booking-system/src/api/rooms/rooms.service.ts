@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -27,7 +32,9 @@ export class RoomsService {
     } catch (e: any) {
       const errorMessage = e instanceof Error ? e.message : 'Room failed';
       this.logger.error(`Room cannot be create\n${errorMessage}`);
-      throw new BadRequestException((e as Record<string, unknown>)?.message ?? 'Room failed');
+      throw new BadRequestException(
+        (e as Record<string, unknown>)?.message ?? 'Room failed'
+      );
     }
   }
 
@@ -55,7 +62,7 @@ export class RoomsService {
         },
       });
       this.logger.log(
-        `Deleted room ${deleted_room.name} (ID:${deleted_room.room_id}) successfully`,
+        `Deleted room ${deleted_room.name} (ID:${deleted_room.room_id}) successfully`
       );
       return deleted_room;
     } catch (error) {
@@ -84,7 +91,7 @@ export class RoomsService {
         },
       });
       this.logger.log(
-        `Updated Room ${updated_room.name} (ID:${updated_room.room_id}) successfully`,
+        `Updated Room ${updated_room.name} (ID:${updated_room.room_id}) successfully`
       );
       return updated_room;
     } catch (error) {
@@ -97,7 +104,9 @@ export class RoomsService {
 
   async findActive() {
     this.logger.log(`Finding active room`);
-    const room = await this.prisma.room.findMany({ where: { is_active: true } });
+    const room = await this.prisma.room.findMany({
+      where: { is_active: true },
+    });
     if (!room) {
       this.logger.error(`No active room available`);
       throw new NotFoundException('No active room available');
@@ -117,7 +126,7 @@ export class RoomsService {
         },
       });
       this.logger.log(
-        `Deactivated Room ${updated_room.name} (ID:${updated_room.room_id}) successfully`,
+        `Deactivated Room ${updated_room.name} (ID:${updated_room.room_id}) successfully`
       );
       return updated_room;
     } catch (error) {
@@ -140,7 +149,7 @@ export class RoomsService {
         },
       });
       this.logger.log(
-        `Activated Room ${updated_room.name} (ID:${updated_room.room_id}) successfully`,
+        `Activated Room ${updated_room.name} (ID:${updated_room.room_id}) successfully`
       );
       return updated_room;
     } catch (error) {

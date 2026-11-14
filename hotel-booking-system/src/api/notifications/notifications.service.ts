@@ -13,7 +13,7 @@ export class NotificationsService {
     prismaClient: PrismaService | any,
     eventType: notification_event_type,
     booking: { booking_id?: string; user_id?: string | null },
-    linkBooking = true,
+    linkBooking = true
   ) {
     const client = prismaClient || this.prisma;
     const message = `Booking ${booking.booking_id ?? ''} has been ${eventType.toLowerCase()}.`;
@@ -45,7 +45,9 @@ export class NotificationsService {
       where: { event_id: id },
     });
     if (!notification) {
-      throw new NotFoundException(`Notification event with ID "${id}" not found`);
+      throw new NotFoundException(
+        `Notification event with ID "${id}" not found`
+      );
     }
     return notification;
   }

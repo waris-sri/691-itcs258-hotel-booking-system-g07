@@ -8,7 +8,10 @@ export class User {
   @ApiProperty({ description: 'Full name of the user', example: 'John Doe' })
   name!: string;
 
-  @ApiProperty({ description: 'Email address of the user', example: 'john.doe@example.com' })
+  @ApiProperty({
+    description: 'Email address of the user',
+    example: 'john.doe@example.com',
+  })
   email!: string;
 
   @ApiPropertyOptional({

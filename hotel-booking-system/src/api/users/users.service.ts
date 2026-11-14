@@ -73,7 +73,7 @@ export class UsersService {
         },
       });
       this.logger.log(
-        `Deleted user ${deleted_user.name} (ID:${deleted_user.user_id}) successfully`,
+        `Deleted user ${deleted_user.name} (ID:${deleted_user.user_id}) successfully`
       );
       return deleted_user;
     } catch (error: any) {

@@ -18,7 +18,7 @@ import { UpdateUserDto } from '../api/users/dto/update-user.dto';
 export class AuthService {
   constructor(
     private prisma: PrismaService,
-    private jwtService: JwtService,
+    private jwtService: JwtService
   ) {}
   private readonly logger = new Logger('AuthService');
 
@@ -65,7 +65,9 @@ export class AuthService {
       }
     } catch (e: any) {
       this.logger.error(`User with email ${email} not found`);
-      throw new BadRequestException(e?.message ?? `User with email ${email} not found`);
+      throw new BadRequestException(
+        e?.message ?? `User with email ${email} not found`
+      );
     }
   }
 
@@ -75,7 +77,11 @@ export class AuthService {
       this.logger.warn(`Incorrect password`);
       throw new UnauthorizedException('Incorrect password');
     }
-    const payload = { username: user.email, sub: user.user_id, role: user.role };
+    const payload = {
+      username: user.email,
+      sub: user.user_id,
+      role: user.role,
+    };
     return { access_token: this.jwtService.sign(payload) };
   }
 
@@ -83,7 +89,8 @@ export class AuthService {
     this.logger.log(`Updating User ID: ${user_id}`);
     try {
       const { name, email, password, role } = updateUserDto;
-      const hashedPassword = password ? await bcrypt.hash(password, 10) : undefined;
+      const hashedPassword =
+        password ? await bcrypt.hash(password, 10) : undefined;
 
       const updated_user = await this.prisma.users.update({
         where: {
@@ -97,7 +104,7 @@ export class AuthService {
         },
       });
       this.logger.log(
-        `Updated user ${updated_user.name} (ID:${updated_user.user_id}) successfully`,
+        `Updated user ${updated_user.name} (ID:${updated_user.user_id}) successfully`
       );
       return updated_user;
     } catch (error: any) {

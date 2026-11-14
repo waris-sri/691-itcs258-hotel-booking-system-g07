@@ -7,7 +7,9 @@ import { user_type } from '@prisma/client';
 
 describe('AuthService', () => {
   let service: AuthService;
-  let prisma: { users: { update: jest.Mock; findUnique: jest.Mock; create: jest.Mock } };
+  let prisma: {
+    users: { update: jest.Mock; findUnique: jest.Mock; create: jest.Mock };
+  };
 
   beforeEach(async () => {
     prisma = {
@@ -91,7 +93,9 @@ describe('AuthService', () => {
       });
 
       const calledData = prisma.users.update.mock.calls[0][0].data;
-      expect(await bcrypt.compare('newpassword123', calledData.password)).toBe(true);
+      expect(await bcrypt.compare('newpassword123', calledData.password)).toBe(
+        true
+      );
       expect(result).toEqual(mockUpdatedUser);
     });
   });

@@ -25,11 +25,13 @@ import { existsSync } from 'fs';
         store: await redisStore({
           socket: {
             host:
-              existsSync('/.dockerenv') ||
-              existsSync('/run/.containerenv') ||
-              process.env.IS_DOCKER === 'true'
-                ? process.env.REDIS_URL_DOCKER || 'hotel-redis'
-                : process.env.REDIS_URL_LOCALHOST || 'localhost',
+              (
+                existsSync('/.dockerenv') ||
+                existsSync('/run/.containerenv') ||
+                process.env.IS_DOCKER === 'true'
+              ) ?
+                process.env.REDIS_URL_DOCKER || 'hotel-redis'
+              : process.env.REDIS_URL_LOCALHOST || 'localhost',
             port: Number(process.env.REDIS_PORT) || 6379,
           },
         }),

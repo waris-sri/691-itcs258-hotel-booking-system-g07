@@ -88,14 +88,19 @@ describe('UsersController (e2e)', () => {
     it('should return list of users (200)', async () => {
       mockPrisma.users.findMany.mockResolvedValue([mockAdmin, mockRegularUser]);
 
-      const response = await request(app.getHttpServer()).get('/users').expect(200);
+      const response = await request(app.getHttpServer())
+        .get('/users')
+        .expect(200);
 
       expect(response.body).toEqual({
         success: true,
         message: 'User data retrieved successfully.',
         data: [
           { ...mockAdmin, create_at: mockAdmin.create_at.toISOString() },
-          { ...mockRegularUser, create_at: mockRegularUser.create_at.toISOString() },
+          {
+            ...mockRegularUser,
+            create_at: mockRegularUser.create_at.toISOString(),
+          },
         ],
       });
     });
@@ -105,7 +110,9 @@ describe('UsersController (e2e)', () => {
     it('should return admin users (200)', async () => {
       mockPrisma.users.findMany.mockResolvedValue([mockAdmin]);
 
-      const response = await request(app.getHttpServer()).get('/users/admin').expect(200);
+      const response = await request(app.getHttpServer())
+        .get('/users/admin')
+        .expect(200);
 
       expect(response.body).toEqual({
         success: true,
@@ -125,7 +132,9 @@ describe('UsersController (e2e)', () => {
     it('should return user by id (200)', async () => {
       mockPrisma.users.findUnique.mockResolvedValue(mockRegularUser);
 
-      const response = await request(app.getHttpServer()).get('/users/U-REGULAR').expect(200);
+      const response = await request(app.getHttpServer())
+        .get('/users/U-REGULAR')
+        .expect(200);
 
       expect(response.body).toEqual({
         success: true,
@@ -140,9 +149,13 @@ describe('UsersController (e2e)', () => {
     it('should return 404 when user not found', async () => {
       mockPrisma.users.findUnique.mockResolvedValue(null);
 
-      const response = await request(app.getHttpServer()).get('/users/U-NONEXISTENT').expect(404);
+      const response = await request(app.getHttpServer())
+        .get('/users/U-NONEXISTENT')
+        .expect(404);
 
-      expect((response.body as Record<string, unknown>).message).toBe('User Not Found');
+      expect((response.body as Record<string, unknown>).message).toBe(
+        'User Not Found'
+      );
     });
   });
 
@@ -180,7 +193,9 @@ describe('UsersController (e2e)', () => {
     it('should delete user and return deleted record (200)', async () => {
       mockPrisma.users.delete.mockResolvedValue(mockRegularUser);
 
-      const response = await request(app.getHttpServer()).delete('/users/U-REGULAR').expect(200);
+      const response = await request(app.getHttpServer())
+        .delete('/users/U-REGULAR')
+        .expect(200);
 
       expect(response.body).toEqual({
         success: true,
@@ -195,7 +210,9 @@ describe('UsersController (e2e)', () => {
     it('should return 404 when user to delete not found', async () => {
       mockPrisma.users.delete.mockRejectedValue({ code: 'P2025' });
 
-      await request(app.getHttpServer()).delete('/users/U-NONEXISTENT').expect(404);
+      await request(app.getHttpServer())
+        .delete('/users/U-NONEXISTENT')
+        .expect(404);
     });
   });
 });

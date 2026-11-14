@@ -33,7 +33,9 @@ async function main() {
     }
   }
 
-  console.log(`Finished! Successfully encrypted passwords for ${updatedCount} users.`);
+  console.log(
+    `Finished! Successfully encrypted passwords for ${updatedCount} users.`
+  );
 }
 
 main()

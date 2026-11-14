@@ -109,7 +109,9 @@ describe('UsersController (Integration)', () => {
     it('should return list of users (200)', async () => {
       prisma.users.findMany.mockResolvedValue([mockUser]);
 
-      const response = await request(app.getHttpServer()).get('/users').expect(200);
+      const response = await request(app.getHttpServer())
+        .get('/users')
+        .expect(200);
 
       expect(response.body).toEqual([
         {
@@ -125,7 +127,9 @@ describe('UsersController (Integration)', () => {
     it('should return list of admin users (200)', async () => {
       prisma.users.findMany.mockResolvedValue([mockUser]);
 
-      const response = await request(app.getHttpServer()).get('/users/admin').expect(200);
+      const response = await request(app.getHttpServer())
+        .get('/users/admin')
+        .expect(200);
 
       expect(response.body).toEqual([
         {
@@ -152,7 +156,9 @@ describe('UsersController (Integration)', () => {
     it('should return current user profile (200)', async () => {
       prisma.users.findUnique.mockResolvedValue(mockUser);
 
-      const response = await request(app.getHttpServer()).get('/users/profile').expect(200);
+      const response = await request(app.getHttpServer())
+        .get('/users/profile')
+        .expect(200);
 
       expect(response.body).toEqual({
         ...mockUser,
@@ -168,7 +174,9 @@ describe('UsersController (Integration)', () => {
     it('should return user by id (200)', async () => {
       prisma.users.findUnique.mockResolvedValue(mockUser);
 
-      const response = await request(app.getHttpServer()).get('/users/U001').expect(200);
+      const response = await request(app.getHttpServer())
+        .get('/users/U001')
+        .expect(200);
 
       expect(response.body).toEqual({
         ...mockUser,
@@ -198,7 +206,9 @@ describe('UsersController (Integration)', () => {
     it('should remove user and return deleted record (200)', async () => {
       prisma.users.delete.mockResolvedValue(mockUser);
 
-      const response = await request(app.getHttpServer()).delete('/users/U001').expect(200);
+      const response = await request(app.getHttpServer())
+        .delete('/users/U001')
+        .expect(200);
 
       expect(response.body).toEqual({
         ...mockUser,

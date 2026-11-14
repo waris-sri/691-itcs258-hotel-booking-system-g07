@@ -1,10 +1,16 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class Room {
-  @ApiProperty({ description: 'Unique identifier for the room', example: 'R001' })
+  @ApiProperty({
+    description: 'Unique identifier for the room',
+    example: 'R001',
+  })
   room_id!: string;
 
-  @ApiPropertyOptional({ description: 'Room name or title', example: 'Deluxe Ocean View' })
+  @ApiPropertyOptional({
+    description: 'Room name or title',
+    example: 'Deluxe Ocean View',
+  })
   name?: string;
 
   @ApiProperty({ description: 'Maximum guest capacity', example: 2 })
@@ -25,6 +31,10 @@ export class Room {
   })
   image_url?: string;
 
-  @ApiPropertyOptional({ description: 'Room availability status', example: true, default: true })
+  @ApiPropertyOptional({
+    description: 'Room availability status',
+    example: true,
+    default: true,
+  })
   is_active?: boolean;
 }

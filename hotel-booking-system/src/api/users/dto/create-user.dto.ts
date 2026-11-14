@@ -1,9 +1,19 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsEnum, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import {
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsString,
+  MaxLength,
+} from 'class-validator';
 import { user_type } from '@prisma/client';
 
 export class CreateUserDto {
-  @ApiProperty({ description: 'Full name of the user', example: 'John Doe', maxLength: 50 })
+  @ApiProperty({
+    description: 'Full name of the user',
+    example: 'John Doe',
+    maxLength: 50,
+  })
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
@@ -19,7 +29,11 @@ export class CreateUserDto {
   @MaxLength(50)
   email!: string;
 
-  @ApiProperty({ description: 'Account password', example: 'SecurePassword123!', maxLength: 255 })
+  @ApiProperty({
+    description: 'Account password',
+    example: 'SecurePassword123!',
+    maxLength: 255,
+  })
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)

@@ -79,7 +79,9 @@ describe('RoomsController (e2e)', () => {
     it('should return list of rooms', async () => {
       mockPrisma.room.findMany.mockResolvedValue([mockRoom]);
 
-      const response = await request(app.getHttpServer()).get('/room').expect(200);
+      const response = await request(app.getHttpServer())
+        .get('/room')
+        .expect(200);
 
       expect(response.body).toEqual({
         success: true,
@@ -93,7 +95,9 @@ describe('RoomsController (e2e)', () => {
     it('should return room when found', async () => {
       mockPrisma.room.findUnique.mockResolvedValue(mockRoom);
 
-      const response = await request(app.getHttpServer()).get('/room/R001').expect(200);
+      const response = await request(app.getHttpServer())
+        .get('/room/R001')
+        .expect(200);
 
       expect(response.body).toEqual({
         success: true,
@@ -140,7 +144,9 @@ describe('RoomsController (e2e)', () => {
     it('should remove room', async () => {
       mockPrisma.room.delete.mockResolvedValue(mockRoom);
 
-      const response = await request(app.getHttpServer()).delete('/room/R001').expect(200);
+      const response = await request(app.getHttpServer())
+        .delete('/room/R001')
+        .expect(200);
 
       expect(response.body).toEqual({
         success: true,

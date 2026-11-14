@@ -21,8 +21,12 @@ export class BookingsService {
     const checkOut = new Date(createBookingDto.check_out_datetime);
 
     if (checkIn >= checkOut) {
-      this.logger.error(`Check-in date/time must be before check-out date/time`);
-      throw new BadRequestException('Check-in date/time must be before check-out date/time');
+      this.logger.error(
+        `Check-in date/time must be before check-out date/time`
+      );
+      throw new BadRequestException(
+        'Check-in date/time must be before check-out date/time'
+      );
     }
 
     // prevent from double-booking a room
@@ -36,10 +40,14 @@ export class BookingsService {
       },
     });
     if (conflictingBooking) {
-      this.logger.error(`Room ${createBookingDto.room_id} is already booked for the selected dates, which are check-in on ${checkIn.toDateString()} at ${checkIn.toLocaleTimeString()}, check-out on ${checkOut.toLocaleDateString()} at ${checkOut.toLocaleTimeString()})`);
-      throw new ConflictException(`Room ${createBookingDto.room_id} is already booked for the selected dates, which are check-in on ${checkIn.toDateString()} at ${checkIn.toLocaleTimeString()}, check-out on ${checkOut.toLocaleDateString()} at ${checkOut.toLocaleTimeString()})`);
+      this.logger.error(
+        `Room ${createBookingDto.room_id} is already booked for the selected dates, which are check-in on ${checkIn.toDateString()} at ${checkIn.toLocaleTimeString()}, check-out on ${checkOut.toLocaleDateString()} at ${checkOut.toLocaleTimeString()})`
+      );
+      throw new ConflictException(
+        `Room ${createBookingDto.room_id} is already booked for the selected dates, which are check-in on ${checkIn.toDateString()} at ${checkIn.toLocaleTimeString()}, check-out on ${checkOut.toLocaleDateString()} at ${checkOut.toLocaleTimeString()})`
+      );
     }
-    
+
     try {
       const create_booking = await this.prisma.booking.create({
         data: {
@@ -49,10 +57,14 @@ export class BookingsService {
           check_out_datetime: checkOut,
         },
       });
-      this.logger.log(`Created Booking of Room ${createBookingDto.room_id} successfully`);
+      this.logger.log(
+        `Created Booking of Room ${createBookingDto.room_id} successfully`
+      );
       return create_booking;
     } catch (error: any) {
-      this.logger.error(`Booking of Room ${createBookingDto.room_id} cannot be created`);
+      this.logger.error(
+        `Booking of Room ${createBookingDto.room_id} cannot be created`
+      );
       throw new BadRequestException(error?.message ?? 'Booking failed');
     }
   }
@@ -70,7 +82,8 @@ export class BookingsService {
     const booking = await this.prisma.booking.findFirst({
       where: { booking_id, user_id: userId },
     });
-    if (!booking) throw new NotFoundException(`Booking with ID ${booking_id} not found`);
+    if (!booking)
+      throw new NotFoundException(`Booking with ID ${booking_id} not found`);
     return booking;
   }
 
@@ -86,7 +99,7 @@ export class BookingsService {
         },
       });
       this.logger.log(
-        `Updated Booking of Room ID: ${updated_booking.room_id} (Booking ID: ${updated_booking.booking_id}) to ${updateBookingDto.status} successfully`,
+        `Updated Booking of Room ID: ${updated_booking.room_id} (Booking ID: ${updated_booking.booking_id}) to ${updateBookingDto.status} successfully`
       );
       return updated_booking;
     } catch (error: any) {
@@ -107,7 +120,7 @@ export class BookingsService {
         },
       });
       this.logger.log(
-        `Deleted Booking of Room ID: ${deleted_booking.room_id} (Booking ID: ${deleted_booking.booking_id}) successfully`,
+        `Deleted Booking of Room ID: ${deleted_booking.room_id} (Booking ID: ${deleted_booking.booking_id}) successfully`
       );
       return deleted_booking;
     } catch (error: any) {

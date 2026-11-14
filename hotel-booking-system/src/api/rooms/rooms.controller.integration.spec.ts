@@ -60,7 +60,9 @@ describe('RoomsController (Integration)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true })
+    );
     await app.init();
   });
 
@@ -87,7 +89,10 @@ describe('RoomsController (Integration)', () => {
         is_active: true,
       };
 
-      const response = await request(app.getHttpServer()).post('/rooms').send(payload).expect(201);
+      const response = await request(app.getHttpServer())
+        .post('/rooms')
+        .send(payload)
+        .expect(201);
 
       expect(response.body).toEqual(mockRoom);
       expect(prisma.room.create).toHaveBeenCalled();
@@ -111,7 +116,9 @@ describe('RoomsController (Integration)', () => {
     it('should return an array of rooms (200)', async () => {
       prisma.room.findMany.mockResolvedValue([mockRoom]);
 
-      const response = await request(app.getHttpServer()).get('/rooms').expect(200);
+      const response = await request(app.getHttpServer())
+        .get('/rooms')
+        .expect(200);
 
       expect(response.body).toEqual([mockRoom]);
       expect(prisma.room.findMany).toHaveBeenCalled();
@@ -122,7 +129,9 @@ describe('RoomsController (Integration)', () => {
     it('should return a single room by id (200)', async () => {
       prisma.room.findUnique.mockResolvedValue(mockRoom);
 
-      const response = await request(app.getHttpServer()).get('/rooms/R001').expect(200);
+      const response = await request(app.getHttpServer())
+        .get('/rooms/R001')
+        .expect(200);
 
       expect(response.body).toEqual(mockRoom);
       expect(prisma.room.findUnique).toHaveBeenCalledWith({
@@ -165,7 +174,9 @@ describe('RoomsController (Integration)', () => {
     it('should delete a room (200)', async () => {
       prisma.room.delete.mockResolvedValue(mockRoom);
 
-      const response = await request(app.getHttpServer()).delete('/rooms/R001').expect(200);
+      const response = await request(app.getHttpServer())
+        .delete('/rooms/R001')
+        .expect(200);
 
       expect(response.body).toEqual(mockRoom);
       expect(prisma.room.delete).toHaveBeenCalledWith({

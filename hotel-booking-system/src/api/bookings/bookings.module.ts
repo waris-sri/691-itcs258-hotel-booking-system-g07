@@ -8,7 +8,7 @@ import { RoomsService } from '../rooms/rooms.service';
 import { PrismaModule } from 'src/prisma/prisma.module';
 
 @Module({
-  imports: [AuthModule, PrismaModule], 
+  imports: [AuthModule, PrismaModule],
   controllers: [BookingsController],
   providers: [BookingsService, PrismaService, RoomsService, UsersService],
 })

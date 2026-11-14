@@ -88,7 +88,9 @@ describe('RoomsController', () => {
 
   describe('findActive', () => {
     it('should return active rooms', async () => {
-      const expectedResult = [{ room_id: 'R001', name: 'Active Room', is_active: true }];
+      const expectedResult = [
+        { room_id: 'R001', name: 'Active Room', is_active: true },
+      ];
 
       mockRoomsService.findActive.mockResolvedValue(expectedResult);
 
