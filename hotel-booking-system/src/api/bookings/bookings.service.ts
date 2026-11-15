@@ -34,7 +34,7 @@ export class BookingsService {
     const conflictingBooking = await this.prisma.booking.findFirst({
       where: {
         room_id: createBookingDto.room_id,
-        status: { not: 'Canceled' }, // ignore canceled bookings
+        status: { not: 'Cancelled' }, // ignore cancelled bookings
         check_in_datetime: { lt: checkOut }, // existing booking starts before the new one ends
         check_out_datetime: { gt: checkIn }, // existing booking ends after the new one starts
       },
