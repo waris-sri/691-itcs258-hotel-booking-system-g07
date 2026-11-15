@@ -1,14 +1,14 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Req,
   UseGuards,
   UseInterceptors,
-  Req,
 } from '@nestjs/common';
 import { BookingsService } from './bookings.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
@@ -29,7 +29,7 @@ export class BookingsController {
 
   @Roles(user_type.Regular)
   @Post()
-  createBooking(@Req() req, @Body() createBookingDto: CreateBookingDto) {
+  createBooking(@Req() req: any, @Body() createBookingDto: CreateBookingDto) {
     return this.bookingsService.create(createBookingDto, req.user.user_id);
   }
 
