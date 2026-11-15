@@ -1,13 +1,19 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { user_type } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
+
+process.env.JWT_SECRET = 'rooms-e2e-test-secret';
+const { AppModule } =
+  require('../src/app.module') as typeof import('../src/app.module');
 
 describe('RoomsController (e2e)', () => {
   let app: INestApplication<App>;
-
+  let adminToken: string;
+  let regularToken: string;
   const mockRoom = {
     room_id: 'R001',
     name: 'Grand Suite',
@@ -17,148 +23,148 @@ describe('RoomsController (e2e)', () => {
     image_url: 'http://example.com/grand.jpg',
     is_active: true,
   };
-
-  const mockPrisma = {
+  const users: Array<Record<string, unknown>> = [];
+  const prisma = {
     $connect: jest.fn(),
     $disconnect: jest.fn(),
     room: {
       create: jest.fn(),
+      delete: jest.fn(),
       findMany: jest.fn(),
       findUnique: jest.fn(),
       update: jest.fn(),
-      delete: jest.fn(),
     },
+    users: { findUnique: jest.fn() },
   };
 
   beforeAll(async () => {
+    const password = await bcrypt.hash('password123', 4);
+    users.push(
+      {
+        user_id: 'U-ADMIN',
+        name: 'Admin Boss',
+        email: 'boss@hotel.com',
+        password,
+        role: user_type.Admin,
+      },
+      {
+        user_id: 'U-REGULAR',
+        name: 'Guest One',
+        email: 'guest@hotel.com',
+        password,
+        role: user_type.Regular,
+      }
+    );
+    prisma.users.findUnique.mockImplementation(async ({ where, omit }) => {
+      const user = users.find(
+        (candidate) =>
+          (where.user_id && candidate.user_id === where.user_id) ||
+          (where.email && candidate.email === where.email)
+      );
+      if (!user) return null;
+      if (omit?.password) {
+        const { password: _password, ...withoutPassword } = user;
+        return withoutPassword;
+      }
+      return user;
+    });
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
       .overrideProvider(PrismaService)
-      .useValue(mockPrisma)
+      .useValue(prisma)
       .compile();
-
     app = moduleFixture.createNestApplication();
     await app.init();
+    adminToken = (
+      await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ email: 'boss@hotel.com', password: 'password123' })
+    ).body.access_token;
+    regularToken = (
+      await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ email: 'guest@hotel.com', password: 'password123' })
+    ).body.access_token;
   });
 
   afterAll(async () => {
-    await app.close();
+    if (app) await app.close();
+  });
+  beforeEach(() => jest.clearAllMocks());
+
+  it('requires authentication for rooms', async () => {
+    await request(app.getHttpServer()).get('/rooms').expect(403);
   });
 
-  afterEach(() => {
-    jest.clearAllMocks();
+  it('allows authenticated users to list and view rooms', async () => {
+    prisma.room.findMany.mockResolvedValue([mockRoom]);
+    prisma.room.findUnique.mockResolvedValue(mockRoom);
+    await request(app.getHttpServer())
+      .get('/rooms')
+      .set('Authorization', `Bearer ${regularToken}`)
+      .expect(200)
+      .expect(({ body }) => expect(body).toEqual([mockRoom]));
+    await request(app.getHttpServer())
+      .get('/rooms/R001')
+      .set('Authorization', `Bearer ${regularToken}`)
+      .expect(200)
+      .expect(({ body }) => expect(body).toEqual(mockRoom));
   });
 
-  describe('POST /room', () => {
-    it('should create a room', async () => {
-      mockPrisma.room.create.mockResolvedValue(mockRoom);
-
-      const response = await request(app.getHttpServer())
-        .post('/room')
-        .send({
-          name: 'Grand Suite',
-          capacity: 2,
-          price_per_night: 3500,
-          description: 'Scenic mountain view',
-          image_url: 'http://example.com/grand.jpg',
-          is_active: true,
-        })
-        .expect(201);
-
-      expect(response.body).toEqual({
-        success: true,
-        message: 'Room created successfully.',
-        data: mockRoom,
-      });
-      expect(mockPrisma.room.create).toHaveBeenCalled();
-    });
+  it('restricts room creation, update, and deletion to Admins', async () => {
+    const payload = {
+      name: 'Grand Suite',
+      capacity: 2,
+      price_per_night: 3500,
+      description: 'Scenic mountain view',
+      image_url: 'http://example.com/grand.jpg',
+      is_active: true,
+    };
+    await request(app.getHttpServer())
+      .post('/rooms')
+      .set('Authorization', `Bearer ${regularToken}`)
+      .send(payload)
+      .expect(403);
+    prisma.room.create.mockResolvedValue(mockRoom);
+    await request(app.getHttpServer())
+      .post('/rooms')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send(payload)
+      .expect(201)
+      .expect(({ body }) => expect(body).toEqual(mockRoom));
+    const updatedRoom = { ...mockRoom, name: 'Grand Deluxe Suite' };
+    prisma.room.update.mockResolvedValue(updatedRoom);
+    await request(app.getHttpServer())
+      .patch('/rooms/R001')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Grand Deluxe Suite' })
+      .expect(200)
+      .expect(({ body }) => expect(body).toEqual(updatedRoom));
+    prisma.room.delete.mockResolvedValue(mockRoom);
+    await request(app.getHttpServer())
+      .delete('/rooms/R001')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200)
+      .expect(({ body }) => expect(body).toEqual(mockRoom));
   });
 
-  describe('GET /room', () => {
-    it('should return list of rooms', async () => {
-      mockPrisma.room.findMany.mockResolvedValue([mockRoom]);
-
-      const response = await request(app.getHttpServer())
-        .get('/room')
-        .expect(200);
-
-      expect(response.body).toEqual({
-        success: true,
-        message: 'Room data retrieved successfully.',
-        data: [mockRoom],
-      });
-    });
-  });
-
-  describe('GET /room/:id', () => {
-    it('should return room when found', async () => {
-      mockPrisma.room.findUnique.mockResolvedValue(mockRoom);
-
-      const response = await request(app.getHttpServer())
-        .get('/room/R001')
-        .expect(200);
-
-      expect(response.body).toEqual({
-        success: true,
-        message: 'Room data retrieved successfully.',
-        data: mockRoom,
-      });
-    });
-
-    it('should return 404 when room does not exist', async () => {
-      mockPrisma.room.findUnique.mockResolvedValue(null);
-
-      await request(app.getHttpServer()).get('/room/R999').expect(404);
-    });
-  });
-
-  describe('PATCH /room/:id', () => {
-    it('should update room', async () => {
-      const updated = { ...mockRoom, name: 'Grand Deluxe Suite' };
-      mockPrisma.room.update.mockResolvedValue(updated);
-
-      const response = await request(app.getHttpServer())
-        .patch('/room/R001')
-        .send({ name: 'Grand Deluxe Suite' })
-        .expect(200);
-
-      expect(response.body).toEqual({
-        success: true,
-        message: 'Room updated successfully.',
-        data: updated,
-      });
-    });
-
-    it('should return 404 when room to update is not found', async () => {
-      mockPrisma.room.update.mockRejectedValue({ code: 'P2025' });
-
-      await request(app.getHttpServer())
-        .patch('/room/R999')
-        .send({ name: 'Nonexistent' })
-        .expect(404);
-    });
-  });
-
-  describe('DELETE /room/:id', () => {
-    it('should remove room', async () => {
-      mockPrisma.room.delete.mockResolvedValue(mockRoom);
-
-      const response = await request(app.getHttpServer())
-        .delete('/room/R001')
-        .expect(200);
-
-      expect(response.body).toEqual({
-        success: true,
-        message: 'Room deleted successfully.',
-        data: mockRoom,
-      });
-    });
-
-    it('should return 404 when room to delete is not found', async () => {
-      mockPrisma.room.delete.mockRejectedValue({ code: 'P2025' });
-
-      await request(app.getHttpServer()).delete('/room/R999').expect(404);
-    });
+  it('returns 404 for missing rooms', async () => {
+    prisma.room.findUnique.mockResolvedValue(null);
+    prisma.room.update.mockRejectedValue({ code: 'P2025' });
+    prisma.room.delete.mockRejectedValue({ code: 'P2025' });
+    await request(app.getHttpServer())
+      .get('/rooms/R999')
+      .set('Authorization', `Bearer ${regularToken}`)
+      .expect(404);
+    await request(app.getHttpServer())
+      .patch('/rooms/R999')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Nonexistent' })
+      .expect(404);
+    await request(app.getHttpServer())
+      .delete('/rooms/R999')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(404);
   });
 });

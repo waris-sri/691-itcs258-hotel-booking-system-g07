@@ -7,6 +7,7 @@ import { user_type } from '@prisma/client';
 
 describe('AuthService', () => {
   let service: AuthService;
+  let jwtService: { sign: jest.Mock };
   let prisma: {
     users: { update: jest.Mock; findUnique: jest.Mock; create: jest.Mock };
   };
@@ -19,6 +20,7 @@ describe('AuthService', () => {
         create: jest.fn(),
       },
     };
+    jwtService = { sign: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -29,7 +31,7 @@ describe('AuthService', () => {
         },
         {
           provide: JwtService,
-          useValue: { sign: jest.fn() },
+          useValue: jwtService,
         },
       ],
     }).compile();
@@ -97,6 +99,41 @@ describe('AuthService', () => {
         true
       );
       expect(result).toEqual(mockUpdatedUser);
+    });
+  });
+
+  describe('login', () => {
+    it('authenticates a user and returns a signed access token', async () => {
+      const email = 'guest@example.com';
+      const password = 'password123';
+      prisma.users.findUnique.mockResolvedValue({
+        user_id: 'U001',
+        email,
+        password: await bcrypt.hash(password, 4),
+        role: user_type.Regular,
+      });
+      jwtService.sign.mockReturnValue('signed-token');
+
+      await expect(service.login({ email, password })).resolves.toEqual({
+        access_token: 'signed-token',
+      });
+      expect(prisma.users.findUnique).toHaveBeenCalledWith({
+        where: { email },
+      });
+      expect(jwtService.sign).toHaveBeenCalledWith({
+        username: email,
+        sub: 'U001',
+        role: user_type.Regular,
+      });
+    });
+
+    it('rejects credentials for an unknown user', async () => {
+      prisma.users.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.login({ email: 'unknown@example.com', password: 'password123' })
+      ).rejects.toThrow('Incorrect password');
+      expect(jwtService.sign).not.toHaveBeenCalled();
     });
   });
 });
