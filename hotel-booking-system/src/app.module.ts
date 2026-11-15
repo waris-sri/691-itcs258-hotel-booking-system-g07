@@ -12,6 +12,8 @@ import { AuthModule } from './auth/auth.module';
 import { CacheModule } from '@nestjs/cache-manager';
 import { redisStore } from 'cache-manager-redis-yet';
 import { existsSync } from 'fs';
+import { BookingsModule } from './api/bookings/bookings.module';
+import { NotificationsModule } from './api/notifications/notifications.module';
 
 @Module({
   imports: [
@@ -19,6 +21,8 @@ import { existsSync } from 'fs';
     UsersModule,
     RoomsModule,
     AuthModule,
+    BookingsModule,
+    NotificationsModule,
     CacheModule.registerAsync({
       isGlobal: true,
       useFactory: async () => ({
