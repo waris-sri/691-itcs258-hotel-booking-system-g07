@@ -6,6 +6,8 @@ import { DatabaseService } from './database.service';
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { UsersModule } from './api/users/users.module';
 import { RoomsModule } from './api/rooms/rooms.module';
+import { SearchAndFiltersModule } from './api/search-and-filters/search-and-filters.module';
+import { SystemBehaviorModule } from './api/system-behavior/system-behavior.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD, Reflector } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
@@ -18,11 +20,14 @@ import { NotificationsModule } from './api/notifications/notifications.module';
 @Module({
   imports: [
     PrismaModule,
+    SystemBehaviorModule, // global validation pipe, error filter, response wrapper (FR-32/33/34)
     UsersModule,
     RoomsModule,
-    AuthModule,
     BookingsModule,
     NotificationsModule,
+    SearchAndFiltersModule,
+    SystemBehaviorModule,
+    AuthModule,
     CacheModule.registerAsync({
       isGlobal: true,
       useFactory: async () => ({

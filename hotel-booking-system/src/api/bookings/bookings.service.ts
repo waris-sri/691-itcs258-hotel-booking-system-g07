@@ -60,8 +60,14 @@ export class BookingsService {
       this.logger.log(
         `Created Booking of Room ${createBookingDto.room_id} successfully`
       );
+      this.logger.log(
+        `Created Booking of Room ${createBookingDto.room_id} successfully`
+      );
       return create_booking;
     } catch (error: any) {
+      this.logger.error(
+        `Booking of Room ${createBookingDto.room_id} cannot be created`
+      );
       this.logger.error(
         `Booking of Room ${createBookingDto.room_id} cannot be created`
       );
@@ -85,6 +91,9 @@ export class BookingsService {
     if (!booking)
       throw new NotFoundException(`Booking with ID ${booking_id} not found`);
     return booking;
+    if (!booking)
+      throw new NotFoundException(`Booking with ID ${booking_id} not found`);
+    return booking;
   }
 
   async updateStatus(id: string, updateBookingDto: UpdateBookingDto) {
@@ -99,6 +108,7 @@ export class BookingsService {
         },
       });
       this.logger.log(
+        `Updated Booking of Room ID: ${updated_booking.room_id} (Booking ID: ${updated_booking.booking_id}) to ${updateBookingDto.status} successfully`,
         `Updated Booking of Room ID: ${updated_booking.room_id} (Booking ID: ${updated_booking.booking_id}) to ${updateBookingDto.status} successfully`
       );
       return updated_booking;
@@ -120,6 +130,7 @@ export class BookingsService {
         },
       });
       this.logger.log(
+        `Deleted Booking of Room ID: ${deleted_booking.room_id} (Booking ID: ${deleted_booking.booking_id}) successfully`,
         `Deleted Booking of Room ID: ${deleted_booking.room_id} (Booking ID: ${deleted_booking.booking_id}) successfully`
       );
       return deleted_booking;

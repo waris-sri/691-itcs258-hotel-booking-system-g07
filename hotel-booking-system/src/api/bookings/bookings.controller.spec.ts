@@ -6,6 +6,7 @@ import { UsersService } from '../users/users.service';
 import { AuthModule } from '../../auth/auth.module';
 import { PrismaModule } from '../../prisma/prisma.module';
 import { RoomsService } from '../rooms/rooms.service';
+import { CacheInterceptor } from '@nestjs/cache-manager';
 
 describe('BookingsController', () => {
   let controller: BookingsController;
@@ -15,7 +16,10 @@ describe('BookingsController', () => {
       imports: [AuthModule, PrismaModule],
       controllers: [BookingsController],
       providers: [BookingsService, PrismaService, RoomsService, UsersService],
-    }).compile();
+    })
+      .overrideInterceptor(CacheInterceptor)
+      .useValue({ intercept: (_ctx, next) => next.handle() })
+      .compile();
 
     controller = module.get<BookingsController>(BookingsController);
   });
