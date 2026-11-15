@@ -27,8 +27,6 @@ import { user_type } from '@prisma/client';
 export class BookingsController {
   constructor(private readonly bookingsService: BookingsService) {}
 
-  // FIX: role branching implementation
-
   @Roles(user_type.Regular)
   @Post()
   createBooking(@Req() req: any, @Body() createBookingDto: CreateBookingDto) {
@@ -48,7 +46,7 @@ export class BookingsController {
 
   @Get('my-bookings/:bookingId') // detail (FR-24), service checks owner
   findOneBooking(@Req() req, @Param('bookingId') bookingId: string) {
-    return this.bookingsService.findOne(bookingId);
+    return this.bookingsService.findOneForUser(bookingId, req.user.user_id);
   }
 
   @Roles(user_type.Admin)
@@ -66,10 +64,6 @@ export class BookingsController {
     return this.bookingsService.updateStatus(bookingId, updateBookingDto);
   }
 
-  /* 
-  "FR-26: The system must allow Admins to change the status of a booking (for example, approve or cancel it)."
-  Cancel == delete, so I only made the admin able to do that
-  */
   @Roles(user_type.Admin)
   @Delete(':bookingId')
   removeBooking(@Param('bookingId') bookingId: string) {

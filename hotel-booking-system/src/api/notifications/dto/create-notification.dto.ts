@@ -3,12 +3,19 @@ import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { notification_event_type } from '@prisma/client';
 
 export class CreateNotificationDto {
-  @ApiProperty({ description: 'Event Notification Types', enum: notification_event_type, example: 'Created' })
+  @ApiProperty({
+    description: 'Event Notification Types',
+    enum: notification_event_type,
+    example: 'Created',
+  })
   @IsEnum(notification_event_type)
   @IsNotEmpty()
   event_type!: notification_event_type;
 
-  @ApiProperty({ description: 'Notification Message', example: 'Booking status changed to Approved' })
+  @ApiProperty({
+    description: 'Notification Message',
+    example: 'Booking status changed to Approved',
+  })
   @IsString()
   @IsNotEmpty()
   message!: string;

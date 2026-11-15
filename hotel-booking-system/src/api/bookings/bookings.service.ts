@@ -1,14 +1,21 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { PrismaService } from '../../prisma/prisma.service';
+// import { PrismaService } from '@prisma/client';
 
 @Injectable()
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
   private readonly logger = new Logger('BookingsService');
 
-  async create(createBookingDto: CreateBookingDto) {
+  async create(createBookingDto: CreateBookingDto, userId: string) {
     this.logger.log(`Creating Booking: ${createBookingDto.room_id}`);
     const checkIn = new Date(createBookingDto.check_in_datetime);
     const checkOut = new Date(createBookingDto.check_out_datetime);
@@ -45,15 +52,22 @@ export class BookingsService {
       const create_booking = await this.prisma.booking.create({
         data: {
           room_id: createBookingDto.room_id,
-          check_in_datetime: createBookingDto.check_in_datetime,
-          check_out_datetime: createBookingDto.check_out_datetime,
+          user_id: userId,
+          check_in_datetime: checkIn,
+          check_out_datetime: checkOut,
         },
       });
       this.logger.log(
         `Created Booking of Room ${createBookingDto.room_id} successfully`
       );
+      this.logger.log(
+        `Created Booking of Room ${createBookingDto.room_id} successfully`
+      );
       return create_booking;
     } catch (error: any) {
+      this.logger.error(
+        `Booking of Room ${createBookingDto.room_id} cannot be created`
+      );
       this.logger.error(
         `Booking of Room ${createBookingDto.room_id} cannot be created`
       );
@@ -69,30 +83,32 @@ export class BookingsService {
     });
   }
 
-  async findOne(booking_id: string) {
+  async findOneForUser(booking_id: string, userId: string) {
     this.logger.log(`Finding a booking with Booking ID: ${booking_id}`);
-    return await this.prisma.booking.findUnique({
-      where: { booking_id },
+    const booking = await this.prisma.booking.findFirst({
+      where: { booking_id, user_id: userId },
     });
+    if (!booking)
+      throw new NotFoundException(`Booking with ID ${booking_id} not found`);
+    return booking;
     if (!booking)
       throw new NotFoundException(`Booking with ID ${booking_id} not found`);
     return booking;
   }
 
-  async update(id: string, updateBookingDto: UpdateBookingDto) {
+  async updateStatus(id: string, updateBookingDto: UpdateBookingDto) {
     this.logger.log(`Updating Booking ID: ${id}`);
     try {
-      let updated_booking = await this.prisma.booking.update({
+      const updated_booking = await this.prisma.booking.update({
         where: {
           booking_id: id,
         },
         data: {
-          room_id: updateBookingDto.room_id,
-          check_in_datetime: updateBookingDto.check_in_datetime,
-          check_out_datetime: updateBookingDto.check_out_datetime,
+          status: updateBookingDto.status,
         },
       });
       this.logger.log(
+        `Updated Booking of Room ID: ${updated_booking.room_id} (Booking ID: ${updated_booking.booking_id}) to ${updateBookingDto.status} successfully`
         `Updated Booking of Room ID: ${updated_booking.room_id} (Booking ID: ${updated_booking.booking_id}) to ${updateBookingDto.status} successfully`
       );
       return updated_booking;
@@ -114,6 +130,7 @@ export class BookingsService {
         },
       });
       this.logger.log(
+        `Deleted Booking of Room ID: ${deleted_booking.room_id} (Booking ID: ${deleted_booking.booking_id}) successfully`
         `Deleted Booking of Room ID: ${deleted_booking.room_id} (Booking ID: ${deleted_booking.booking_id}) successfully`
       );
       return deleted_booking;

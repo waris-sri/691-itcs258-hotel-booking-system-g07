@@ -13,6 +13,7 @@ describe('BookingsController', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
+      imports: [AuthModule, PrismaModule],
       controllers: [BookingsController],
       providers: [BookingsService, PrismaService, RoomsService, UsersService],
     })

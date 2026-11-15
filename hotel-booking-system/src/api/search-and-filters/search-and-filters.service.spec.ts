@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { room_status } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SearchAndFiltersService } from './search-and-filters.service';
+import { PrismaService } from '../../prisma/prisma.service';
 
 describe('SearchAndFiltersService', () => {
   let service: SearchAndFiltersService;
@@ -14,14 +15,8 @@ describe('SearchAndFiltersService', () => {
   const whereOf = () => prismaMock.room.findMany.mock.calls[0][0].where;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
-    prismaMock.room.findMany.mockResolvedValue([]);
-
-    const moduleRef = await Test.createTestingModule({
-      providers: [
-        SearchAndFiltersService,
-        { provide: PrismaService, useValue: prismaMock },
-      ],
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [SearchAndFiltersService, PrismaService],
     }).compile();
     service = moduleRef.get(SearchAndFiltersService);
   });
