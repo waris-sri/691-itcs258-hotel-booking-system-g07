@@ -6,15 +6,15 @@ import { RolesGuard } from './roles.guard';
 
 class TestController {
   @Roles(user_type.Admin)
-  adminOnly() { }
+  adminOnly() {}
 
   @Roles(user_type.Admin, user_type.Regular)
-  multipleRoles() { }
+  multipleRoles() {}
 
   @Roles()
-  noAllowedRoles() { }
+  noAllowedRoles() {}
 
-  unrestricted() { }
+  unrestricted() {}
 }
 
 describe('RolesGuard', () => {
@@ -22,15 +22,19 @@ describe('RolesGuard', () => {
 
   function canActivate(
     handler: () => void,
-    user?: { role?: user_type | null },
+    user?: { role?: user_type | null }
   ): boolean {
-    const context = new ExecutionContextHost([{ user }], TestController, handler);
+    const context = new ExecutionContextHost(
+      [{ user }],
+      TestController,
+      handler
+    );
     return guard.canActivate(context);
   }
 
   it('allows an Admin user on an Admin-only route', () => {
     expect(
-      canActivate(TestController.prototype.adminOnly, { role: user_type.Admin }),
+      canActivate(TestController.prototype.adminOnly, { role: user_type.Admin })
     ).toBe(true);
   });
 
@@ -38,25 +42,25 @@ describe('RolesGuard', () => {
     'denies a %s user on an Admin-only route',
     (role) => {
       expect(canActivate(TestController.prototype.adminOnly, { role })).toBe(
-        false,
+        false
       );
-    },
+    }
   );
 
   it.each([undefined, {}, { role: null }])(
     'denies a user without a role (%j) without throwing',
     (user) => {
       expect(canActivate(TestController.prototype.adminOnly, user)).toBe(false);
-    },
+    }
   );
 
   it.each([user_type.Admin, user_type.Regular])(
     'allows %s when multiple roles are accepted',
     (role) => {
-      expect(canActivate(TestController.prototype.multipleRoles, { role })).toBe(
-        true,
-      );
-    },
+      expect(
+        canActivate(TestController.prototype.multipleRoles, { role })
+      ).toBe(true);
+    }
   );
 
   it('allows a route without role restrictions when no user is present', () => {
@@ -67,7 +71,7 @@ describe('RolesGuard', () => {
     expect(
       canActivate(TestController.prototype.noAllowedRoles, {
         role: user_type.Admin,
-      }),
+      })
     ).toBe(false);
   });
 });

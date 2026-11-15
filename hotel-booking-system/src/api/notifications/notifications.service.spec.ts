@@ -67,20 +67,38 @@ describe('NotificationsService', () => {
   });
 
   describe('create', () => {
-    it('passes the DTO to prisma and returns the created row', async () => {
-      const dto = { event_type: 'Created' as const, message: 'hello' };
-      prismaMock.notification_event.create.mockResolvedValue({ event_id: 'N001', ...dto });
+    it('should create a notification event', async () => {
+      const dto = {
+        event_type: 'Created' as const,
+        message: 'Booking created',
+        user_id: 'U001',
+      };
+      const expectedResult = {
+        event_id: 'N001',
+        ...dto,
+        created_at: new Date(),
+      };
+
+      mockPrismaService.notification_event.create.mockResolvedValue(
+        expectedResult
+      );
 
       const result = await service.create(dto);
-
-      expect(prismaMock.notification_event.create).toHaveBeenCalledWith({ data: dto });
-      expect(result).toEqual({ event_id: 'N001', ...dto });
+      expect(result).toEqual(expectedResult);
+      expect(mockPrismaService.notification_event.create).toHaveBeenCalledWith({
+        data: dto,
+      });
     });
   });
 
   describe('findAll', () => {
-    it('returns notifications ordered by newest first', async () => {
-      prismaMock.notification_event.findMany.mockResolvedValue([{ event_id: 'N002' }, { event_id: 'N001' }]);
+    it('should return all notification events', async () => {
+      const expectedResult = [
+        { event_id: 'N001', message: 'Test notification' },
+      ];
+      mockPrismaService.notification_event.findMany.mockResolvedValue(
+        expectedResult
+      );
 
       const result = await service.findAll();
 
@@ -92,8 +110,11 @@ describe('NotificationsService', () => {
   });
 
   describe('findOne', () => {
-    it('returns the notification when it exists', async () => {
-      prismaMock.notification_event.findUnique.mockResolvedValue({ event_id: 'N001' });
+    it('should return a notification event if found', async () => {
+      const expectedResult = { event_id: 'N001', message: 'Test notification' };
+      mockPrismaService.notification_event.findUnique.mockResolvedValue(
+        expectedResult
+      );
 
       await expect(service.findOne('N001')).resolves.toEqual({ event_id: 'N001' });
       expect(prismaMock.notification_event.findUnique).toHaveBeenCalledWith({
@@ -114,7 +135,10 @@ describe('NotificationsService', () => {
       prismaMock.notification_event.findUnique.mockResolvedValue({ event_id: 'N001' });
       prismaMock.notification_event.update.mockResolvedValue({ event_id: 'N001', message: 'new' });
 
-      const result = await service.update('N001', { message: 'new' });
+      mockPrismaService.notification_event.findUnique.mockResolvedValue(
+        existing
+      );
+      mockPrismaService.notification_event.update.mockResolvedValue(updated);
 
       expect(prismaMock.notification_event.update).toHaveBeenCalledWith({
         where: { event_id: 'N001' },
@@ -143,8 +167,10 @@ describe('NotificationsService', () => {
       });
     });
 
-    it('throws NotFoundException and does not delete when the id is missing', async () => {
-      prismaMock.notification_event.findUnique.mockResolvedValue(null);
+      mockPrismaService.notification_event.findUnique.mockResolvedValue(
+        existing
+      );
+      mockPrismaService.notification_event.delete.mockResolvedValue(existing);
 
       await expect(service.remove('NOPE')).rejects.toThrow(NotFoundException);
       expect(prismaMock.notification_event.delete).not.toHaveBeenCalled();

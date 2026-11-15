@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { notification_event_type } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+// import { PrismaService } from '@prisma/client';
 import { CreateNotificationDto } from './dto/create-notification.dto';
 import { UpdateNotificationDto } from './dto/update-notification.dto';
 
@@ -12,7 +13,7 @@ export class NotificationsService {
     prismaClient: PrismaService | any,
     eventType: notification_event_type,
     booking: { booking_id?: string; user_id?: string | null },
-    linkBooking = true,
+    linkBooking = true
   ) {
     const client = prismaClient || this.prisma;
     const message = `Booking ${booking.booking_id ?? ''} has been ${eventType.toLowerCase()}.`;
@@ -44,7 +45,9 @@ export class NotificationsService {
       where: { event_id: id },
     });
     if (!notification) {
-      throw new NotFoundException(`Notification event with ID "${id}" not found`);
+      throw new NotFoundException(
+        `Notification event with ID "${id}" not found`
+      );
     }
     return notification;
   }

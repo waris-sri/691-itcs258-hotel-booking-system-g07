@@ -1,14 +1,14 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Req,
   UseGuards,
   UseInterceptors,
-  Req,
 } from '@nestjs/common';
 import { BookingsService } from './bookings.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
@@ -27,12 +27,10 @@ import { user_type } from '@prisma/client';
 export class BookingsController {
   constructor(private readonly bookingsService: BookingsService) {}
 
-  // FIX: role branching implementation
-
   @Roles(user_type.Regular)
   @Post()
-  createBooking(@Body() createBookingDto: CreateBookingDto) {
-    return this.bookingsService.create(createBookingDto);
+  createBooking(@Req() req: any, @Body() createBookingDto: CreateBookingDto) {
+    return this.bookingsService.create(createBookingDto, req.user.user_id);
   }
 
   @Roles(user_type.Admin)
@@ -48,7 +46,7 @@ export class BookingsController {
 
   @Get('my-bookings/:bookingId') // detail (FR-24), service checks owner
   findOneBooking(@Req() req, @Param('bookingId') bookingId: string) {
-    return this.bookingsService.findOne(bookingId);
+    return this.bookingsService.findOneForUser(bookingId, req.user.user_id);
   }
 
   @Roles(user_type.Admin)
@@ -59,14 +57,13 @@ export class BookingsController {
 
   @Roles(user_type.Admin)
   @Patch(':bookingId')
-  updateBooking(@Param('bookingId') bookingId: string, @Body() updateBookingDto: UpdateBookingDto) {
-    return this.bookingsService.update(bookingId, updateBookingDto);
+  updateBooking(
+    @Param('bookingId') bookingId: string,
+    @Body() updateBookingDto: UpdateBookingDto
+  ) {
+    return this.bookingsService.updateStatus(bookingId, updateBookingDto);
   }
 
-  /* 
-  "FR-26: The system must allow Admins to change the status of a booking (for example, approve or cancel it)."
-  Cancel == delete, so I only made the admin able to do that
-  */
   @Roles(user_type.Admin)
   @Delete(':bookingId')
   removeBooking(@Param('bookingId') bookingId: string) {
