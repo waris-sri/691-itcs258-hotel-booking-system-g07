@@ -1,9 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import { Test, TestingModule } from '@nestjs/testing';
 import { room_status } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SearchAndFiltersService } from './search-and-filters.service';
-import { PrismaService } from '../../prisma/prisma.service';
 
 describe('SearchAndFiltersService', () => {
   let service: SearchAndFiltersService;
@@ -15,8 +14,12 @@ describe('SearchAndFiltersService', () => {
   const whereOf = () => prismaMock.room.findMany.mock.calls[0][0].where;
 
   beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [SearchAndFiltersService, PrismaService],
+    jest.clearAllMocks();
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      providers: [
+        SearchAndFiltersService,
+        { provide: PrismaService, useValue: prismaMock },
+      ],
     }).compile();
     service = moduleRef.get(SearchAndFiltersService);
   });
@@ -96,7 +99,9 @@ describe('SearchAndFiltersService', () => {
         check_out_datetime: checkOut,
       });
 
-      expect(whereOf().booking.none.status.in).not.toContain('Cancelled');
+      expect(whereOf().booking.none.status.in).not.toContain(
+        room_status.Canceled
+      );
     });
 
     it('ignores the availability filter when only check-in is given', async () => {

@@ -6,8 +6,6 @@ import { DatabaseService } from './database.service';
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { UsersModule } from './api/users/users.module';
 import { RoomsModule } from './api/rooms/rooms.module';
-import { BookingsModule } from './api/bookings/bookings.module';
-import { NotificationsModule } from './api/notifications/notifications.module';
 import { SearchAndFiltersModule } from './api/search-and-filters/search-and-filters.module';
 import { SystemBehaviorModule } from './api/system-behavior/system-behavior.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
