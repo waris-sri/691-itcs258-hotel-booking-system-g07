@@ -6,7 +6,7 @@ import { PrismaModule } from '../../prisma/prisma.module';
 import { UsersService } from '../users/users.service';
 
 @Module({
-  imports: [AuthModule, PrismaModule], 
+  imports: [AuthModule, PrismaModule],
   controllers: [BookingsController],
   providers: [BookingsService, UsersService], 
 })

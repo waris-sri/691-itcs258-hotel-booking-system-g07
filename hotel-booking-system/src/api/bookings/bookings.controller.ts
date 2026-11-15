@@ -1,14 +1,14 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Req,
   UseGuards,
   UseInterceptors,
-  Req,
 } from '@nestjs/common';
 import { BookingsService } from './bookings.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
@@ -31,8 +31,8 @@ export class BookingsController {
 
   @Roles(user_type.Regular)
   @Post()
-  createBooking(@Body() createBookingDto: CreateBookingDto) {
-    return this.bookingsService.create(createBookingDto);
+  createBooking(@Req() req: any, @Body() createBookingDto: CreateBookingDto) {
+    return this.bookingsService.create(createBookingDto, req.user.user_id);
   }
 
   @Roles(user_type.Admin)
@@ -59,8 +59,11 @@ export class BookingsController {
 
   @Roles(user_type.Admin)
   @Patch(':bookingId')
-  updateBooking(@Param('bookingId') bookingId: string, @Body() updateBookingDto: UpdateBookingDto) {
-    return this.bookingsService.update(bookingId, updateBookingDto);
+  updateBooking(
+    @Param('bookingId') bookingId: string,
+    @Body() updateBookingDto: UpdateBookingDto
+  ) {
+    return this.bookingsService.updateStatus(bookingId, updateBookingDto);
   }
 
   /* 

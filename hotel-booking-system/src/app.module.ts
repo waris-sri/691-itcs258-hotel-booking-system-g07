@@ -4,11 +4,11 @@ import { AppService } from './app.service';
 
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { UsersModule } from './api/users/users.module';
-import { RoomModule } from './api/room/room.module';
-// import { BookingsModule } from './api/bookings/bookings.module';
-// import { NotificationsModule } from './api/notifications/notifications.module';
-// import { SearchAndFiltersModule } from './api/search-and-filters/search-and-filters.module';
-// import { SystemBehaviorModule } from './api/system-behavior/system-behavior.module';
+import { RoomsModule } from './api/rooms/rooms.module';
+import { BookingsModule } from './api/bookings/bookings.module';
+import { NotificationsModule } from './api/notifications/notifications.module';
+import { SearchAndFiltersModule } from './api/search-and-filters/search-and-filters.module';
+import { SystemBehaviorModule } from './api/system-behavior/system-behavior.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD, Reflector } from '@nestjs/core';
 import { AuthModule } from './auth/auth.module';
@@ -25,10 +25,11 @@ import { SearchAndFiltersModule } from './api/search-and-filters/search-and-filt
     PrismaModule,
     SystemBehaviorModule, // global validation pipe, error filter, response wrapper (FR-32/33/34)
     UsersModule,
-    RoomModule,
+    RoomsModule,
     BookingsModule,
-    NotificationsModule, // records booking created/cancelled events (FR-30/31)
-    SearchAndFiltersModule, // room search by date range / capacity (FR-27/28/29)
+    NotificationsModule,
+    SearchAndFiltersModule,
+    SystemBehaviorModule,
     AuthModule,
     CacheModule.registerAsync({
       isGlobal: true,
