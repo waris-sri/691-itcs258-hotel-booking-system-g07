@@ -66,6 +66,9 @@ export class BookingsService {
       this.logger.log(
         `Created Booking of Room ${createBookingDto.room_id} successfully`
       );
+      this.logger.log(
+        `Created Booking of Room ${createBookingDto.room_id} successfully`
+      );
       return create_booking;
     } catch (error: any) {
       this.logger.error(
@@ -98,6 +101,9 @@ export class BookingsService {
       this.logger.error(`Booking with ID: ${booking_id} not found`);
       throw new NotFoundException(`Booking with ID ${booking_id} not found`);
     }
+    return booking;
+    if (!booking)
+      throw new NotFoundException(`Booking with ID ${booking_id} not found`);
     return booking;
   }
 
@@ -225,6 +231,7 @@ export class BookingsService {
         },
       });
       this.logger.log(
+        `Deleted Booking of Room ID: ${deleted_booking.room_id} (Booking ID: ${deleted_booking.booking_id}) successfully`,
         `Deleted Booking of Room ID: ${deleted_booking.room_id} (Booking ID: ${deleted_booking.booking_id}) successfully`
       );
       return deleted_booking;

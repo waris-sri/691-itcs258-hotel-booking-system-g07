@@ -27,6 +27,7 @@ import { Roles } from '../../auth/guards/roles.decorator';
 import { user_type } from '@prisma/client';
 import { Throttle } from '@nestjs/throttler';
 import { CacheInterceptor } from '@nestjs/cache-manager';
+import { Public } from '../../auth/guards/public.decorator';
 
 @ApiTags('Rooms')
 @ApiBearerAuth()
@@ -62,13 +63,10 @@ export class RoomsController {
     return this.roomsService.create(createRoomDto);
   }
 
+  @Public()
   @Get()
   @ApiOperation({ summary: 'Retrieve all rooms' })
   @ApiResponse({ status: 200, description: 'List of all rooms.', type: [Room] })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - Missing or invalid token.',
-  })
   findAll() {
     return this.roomsService.findAll();
   }

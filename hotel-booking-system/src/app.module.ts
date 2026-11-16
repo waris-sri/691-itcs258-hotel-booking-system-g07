@@ -33,6 +33,7 @@ export class RedisCacheLifecycle implements OnModuleDestroy {
 @Module({
   imports: [
     PrismaModule,
+    SystemBehaviorModule, // global validation pipe, error filter, response wrapper (FR-32/33/34)
     UsersModule,
     RoomsModule,
     BookingsModule,
