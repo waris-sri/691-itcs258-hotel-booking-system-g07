@@ -1,3 +1,31 @@
+# 0. Sample Data for Quick Testing
+```json
+{
+    // ===== Admin One (U001) Register and Login =====
+    // "name": "Admin One",
+    "email": "admin1@mail.com", // for login
+    "password": "pass123" // for login
+    // "role": "Admin"
+
+    // ===== Regular (user) (U029) Register and Login =====
+    // "name": "User 29",
+    // "email": "user29@mail.com", // for login
+    // "password": "pass123" // for login
+    // "role": "Regular"
+
+    // ===== Create Booking =====
+    // "room_id": "R049",
+    // "check_in_datetime": "2026-12-13T13:13:13+00:00",
+    // "check_out_datetime": "2026-12-14T14:14:14+00:00"
+    // "status": "Cancelled" // only for users to cancel a booking
+    
+    // ===== Update Booking for Admin =====
+    // "check_in_datetime": "2026-03-03T03:03:03+00:00",
+    // "check_out_datetime": "2026-09-09T09:09:09+00:00",
+    // "status": "Paid"
+}
+```
+
 # 1. Project Overview and Architecture
 
 ## 1.1 Technical Stack
@@ -207,7 +235,7 @@ curl -L -X POST http://localhost:8080/users/login -H "Content-Type: application/
 * Run `npm i` to install potential missing dependencies.
 * Run `npm run start`.
 
-# 4. API Usage Examples
+# 4. API Usage Examples and Documentation
 
 ## 4.1 If you ran with Docker
 
