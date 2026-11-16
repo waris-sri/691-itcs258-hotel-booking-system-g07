@@ -14,6 +14,10 @@
 ## 1.2 Architecture
 
 ```mermaid
+---
+config:
+    theme: 'redux-color'
+---
 flowchart TD
     %% ------------------------------------------------------------------------
     %% CLIENT & TESTING LAYER
