@@ -1,7 +1,5 @@
 > [!IMPORTANT]
-> The `dev` branch has the active work. The `main` branch has only released code. A maintainer merges `dev` into `main`
-when the team is ready to release. Therefore, it's normal for the `dev` branch to have more updated commits than the
-`main` branch.
+> The `dev` branch has the active work. The `main` branch has only released code. A maintainer merges `dev` into `main` when the team is ready to release. Therefore, it's normal for the `dev` branch to have more updated commits than the `main` branch.
 >
 > Do this before you push code:
 >
@@ -22,7 +20,28 @@ when the team is ready to release. Therefore, it's normal for the `dev` branch t
 
 ## With Docker
 
-...
+### Run the following command to start Redis server in Docker.
+```bash
+docker network create hotel-net
+docker run -d --name hotel-redis --network hotel-net -p 127.0.0.1:6379:6379 redis:alpine
+```
+
+### Then, run the following command to start the project's server in Docker.
+```bash
+# Change the current directory to `hotel-booking-system/` first.
+docker build -t project-hotel_booking .
+docker run -d --name hotel-api --network hotel-net -p 127.0.0.1:8080:3000 --env-file .env project-hotel_booking
+```
+
+### Examples command to log in.
+> [!NOTE]
+> Always use the `--% -L -X` flags:
+> - `--%`: stops parsing token
+> - `-L`: follows HTTP redirection
+> - `-X`: specifies HTTP method
+```bash
+curl.exe --% -L -X POST http://localhost:8080/users/login -H "Content-Type: application/json" -d "{\"email\": \"admin1@mail.com\", \"password\": \"pass123\"}"
+```
 
 ## Without Docker
 
@@ -42,34 +61,34 @@ when the team is ready to release. Therefore, it's normal for the `dev` branch t
 
 # System Architecture and Deployment
 
-### Table: Booking [Waris]
+### Table: Booking (Waris)
 
 | Field                | Required (Y) | Notes                                               |
 |----------------------|--------------|-----------------------------------------------------|
-| `booking_id`         |              | _[PK]_ **System-generated**                         |
+| `booking_id`         |              | _(PK)_ **System-generated**                         |
 | `check_in_datetime`  |              | Checkin time <br> Format: 2026-09-03 11:00:00+00    |
 | `check_out_datetime` |              | Checkout time <br> Format: 2026-09-03 11:00:00+00   |
 | `status`             | Y            | Avaliable status: Pending, Approved, Canceled, Paid |
 | `create_at`          |              | **System-generated**                                |
-| `user_id`            | Y            | _[FK]_ Booking from `user_id`                       |
-| `room_id`            | Y            | _[FK]_ Reserve to `room_id`                         |
+| `user_id`            | Y            | _(FK)_ Booking from `user_id`                       |
+| `room_id`            | Y            | _(FK)_ Reserve to `room_id`                         |
 
-### Table: Notification_Event [Wachiravich]
+### Table: Notification_Event (Wachiravich)
 
 | Field        | Required (Y) | Notes                                              |
 |--------------|--------------|----------------------------------------------------|
-| `event_id`   |              | _[PK]_ **System-generated**                        |
+| `event_id`   |              | _(PK)_ **System-generated**                        |
 | `event_type` | Y            | Avaliable type: Created, Cancelled, Status_Changed |
 | `message`    | Y            | Notification message                               |
 | `create_at`  |              | **System-generated**                               |
-| `booking_id` | Y            | _[FK]_ Notification about `booking_id`             |
-| `user_id`    | Y            | _[FK]_ Notification to `user_id`                   |
+| `booking_id` | Y            | _(FK)_ Notification about `booking_id`             |
+| `user_id`    | Y            | _(FK)_ Notification to `user_id`                   |
 
-### Table: Room [Warawuth]
+### Table: Room (Warawuth)
 
 | Field             | Required (Y) | Notes                       |
 |-------------------|--------------|-----------------------------|
-| `room_id`         |              | _[PK]_ **System-generated** |
+| `room_id`         |              | _(PK)_ **System-generated** |
 | `name`            | Y            | Room name                   |
 | `capacity`        | Y            | Maximum number of guests    |
 | `price_per_night` | Y            | Room price per night        |
@@ -77,15 +96,15 @@ when the team is ready to release. Therefore, it's normal for the `dev` branch t
 | `image_url`       |              | Optional image URL          |
 | `is_active`       |              | Defaults to `true`          |
 
-### Table: Users [Warawuth]
+### Table: Users (Warawuth)
 
 | Field       | Required (Y) | Notes                          |
 |-------------|--------------|--------------------------------|
-| `user_id`   |              | _[PK]_ **System-generated**    |
+| `user_id`   |              | _(PK)_ **System-generated**    |
 | `name`      | Y            | Name Surname                   |
 | `email`     | Y            | Email                          |
 | `password`  | Y            | Password                       |
 | `role`      | Y            | Available type: Admin, Regular |
 | `create_at` |              | **System-generated**           |
 
-(How the system is deployed [environment, commands, architecture diagram] ...)
+(How the system is deployed (environment, commands, architecture diagram) ...)
