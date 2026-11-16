@@ -3,7 +3,6 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { SearchAndFiltersController } from '../src/api/search-and-filters/search-and-filters.controller';
 import { SearchAndFiltersService } from '../src/api/search-and-filters/search-and-filters.service';
-import { SystemBehaviorModule } from '../src/api/system-behavior/system-behavior.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
 describe('Search and Filters (e2e)', () => {
@@ -15,7 +14,7 @@ describe('Search and Filters (e2e)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [SystemBehaviorModule],
+      imports: [],
       controllers: [SearchAndFiltersController],
       providers: [
         SearchAndFiltersService,
@@ -65,7 +64,10 @@ describe('Search and Filters (e2e)', () => {
         .expect(200);
 
       expect(whereOf().capacity).toEqual({ gte: 2, lte: 10 });
-      expect(whereOf().name).toEqual({ contains: 'Deluxe', mode: 'insensitive' });
+      expect(whereOf().name).toEqual({
+        contains: 'Deluxe',
+        mode: 'insensitive',
+      });
     });
 
     it('applies the availability filter when both dates are given', async () => {
@@ -79,7 +81,7 @@ describe('Search and Filters (e2e)', () => {
 
       expect(whereOf().booking).toBeDefined();
       expect(whereOf().booking.none.check_in_datetime.lt).toEqual(
-        new Date('2026-12-05T12:00:00.000Z'),
+        new Date('2026-12-05T12:00:00.000Z')
       );
     });
 
@@ -117,7 +119,9 @@ describe('Search and Filters (e2e)', () => {
         .query({ min_capacity: '10', max_capacity: '2' })
         .expect(400);
 
-      expect(res.body.message).toBe('min_capacity cannot be greater than max_capacity.');
+      expect(res.body.message).toBe(
+        'min_capacity cannot be greater than max_capacity.'
+      );
     });
 
     it('returns 400 when min_capacity is not a number', async () => {
@@ -158,7 +162,9 @@ describe('Search and Filters (e2e)', () => {
         .expect(500);
 
       expect(res.body.success).toBe(false);
-      expect(res.body.message).toBe('Something went wrong on our side. Please try again later.');
+      expect(res.body.message).toBe(
+        'Something went wrong on our side. Please try again later.'
+      );
     });
   });
 });

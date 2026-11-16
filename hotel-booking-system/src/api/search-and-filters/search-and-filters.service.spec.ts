@@ -34,7 +34,9 @@ describe('SearchAndFiltersService', () => {
       expect(result).toEqual(rooms);
       expect(prismaMock.room.findMany).toHaveBeenCalledTimes(1);
       expect(whereOf().is_active).toBe(true);
-      expect(prismaMock.room.findMany.mock.calls[0][0].orderBy).toEqual({ capacity: 'asc' });
+      expect(prismaMock.room.findMany.mock.calls[0][0].orderBy).toEqual({
+        capacity: 'asc',
+      });
     });
 
     it('adds no booking or name filter when no query params are given', async () => {
@@ -49,7 +51,10 @@ describe('SearchAndFiltersService', () => {
     it('uses a case-insensitive contains filter', async () => {
       await service.searchAvailableRooms({ name: 'Deluxe' });
 
-      expect(whereOf().name).toEqual({ contains: 'Deluxe', mode: 'insensitive' });
+      expect(whereOf().name).toEqual({
+        contains: 'Deluxe',
+        mode: 'insensitive',
+      });
     });
   });
 
@@ -86,7 +91,9 @@ describe('SearchAndFiltersService', () => {
 
       expect(whereOf().booking).toEqual({
         none: {
-          status: { in: [room_status.Pending, room_status.Approved, room_status.Paid] },
+          status: {
+            in: [room_status.Pending, room_status.Approved, room_status.Paid],
+          },
           check_in_datetime: { lt: new Date(checkOut) },
           check_out_datetime: { gt: new Date(checkIn) },
         },
@@ -123,7 +130,7 @@ describe('SearchAndFiltersService', () => {
         service.searchAvailableRooms({
           check_in_datetime: '2026-12-05T12:00:00.000Z',
           check_out_datetime: '2026-12-01T14:00:00.000Z',
-        }),
+        })
       ).toThrow(BadRequestException);
       expect(prismaMock.room.findMany).not.toHaveBeenCalled();
     });
@@ -132,13 +139,16 @@ describe('SearchAndFiltersService', () => {
       const same = '2026-12-01T14:00:00.000Z';
 
       expect(() =>
-        service.searchAvailableRooms({ check_in_datetime: same, check_out_datetime: same }),
+        service.searchAvailableRooms({
+          check_in_datetime: same,
+          check_out_datetime: same,
+        })
       ).toThrow('check_out_datetime must be after check_in_datetime.');
     });
 
     it('throws BadRequestException when min_capacity > max_capacity', () => {
       expect(() =>
-        service.searchAvailableRooms({ min_capacity: 10, max_capacity: 2 }),
+        service.searchAvailableRooms({ min_capacity: 10, max_capacity: 2 })
       ).toThrow('min_capacity cannot be greater than max_capacity.');
       expect(prismaMock.room.findMany).not.toHaveBeenCalled();
     });

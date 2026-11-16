@@ -3,7 +3,6 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { NotificationsController } from '../src/api/notifications/notifications.controller';
 import { NotificationsService } from '../src/api/notifications/notifications.service';
-import { SystemBehaviorModule } from '../src/api/system-behavior/system-behavior.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
 /**
@@ -25,7 +24,7 @@ describe('Notifications (e2e)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [SystemBehaviorModule],
+      imports: [],
       controllers: [NotificationsController],
       providers: [
         NotificationsService,
@@ -83,7 +82,7 @@ describe('Notifications (e2e)', () => {
       expect(res.body.statusCode).toBe(400);
       expect(res.body.message).toContain('Invalid or incomplete data.');
       expect(res.body.errors.map((e: { field: string }) => e.field)).toEqual(
-        expect.arrayContaining(['event_type', 'message']),
+        expect.arrayContaining(['event_type', 'message'])
       );
       expect(db.create).not.toHaveBeenCalled();
     });
@@ -102,7 +101,9 @@ describe('Notifications (e2e)', () => {
     it('returns the list wrapped in the standard envelope', async () => {
       db.findMany.mockResolvedValue([{ event_id: 'N001' }]);
 
-      const res = await request(app.getHttpServer()).get('/notifications').expect(200);
+      const res = await request(app.getHttpServer())
+        .get('/notifications')
+        .expect(200);
 
       expect(res.body).toEqual({
         success: true,
@@ -116,7 +117,9 @@ describe('Notifications (e2e)', () => {
     it('returns one notification', async () => {
       db.findUnique.mockResolvedValue({ event_id: 'N001' });
 
-      const res = await request(app.getHttpServer()).get('/notifications/N001').expect(200);
+      const res = await request(app.getHttpServer())
+        .get('/notifications/N001')
+        .expect(200);
 
       expect(res.body.data).toEqual({ event_id: 'N001' });
     });
@@ -124,7 +127,9 @@ describe('Notifications (e2e)', () => {
     it('returns 404 in the uniform error format when not found', async () => {
       db.findUnique.mockResolvedValue(null);
 
-      const res = await request(app.getHttpServer()).get('/notifications/NOPE').expect(404);
+      const res = await request(app.getHttpServer())
+        .get('/notifications/NOPE')
+        .expect(404);
 
       expect(res.body).toMatchObject({
         success: false,
@@ -165,7 +170,9 @@ describe('Notifications (e2e)', () => {
       db.findUnique.mockResolvedValue({ event_id: 'N001' });
       db.delete.mockResolvedValue({ event_id: 'N001' });
 
-      const res = await request(app.getHttpServer()).delete('/notifications/N001').expect(200);
+      const res = await request(app.getHttpServer())
+        .delete('/notifications/N001')
+        .expect(200);
 
       expect(res.body.message).toBe('Notification deleted successfully.');
     });
@@ -173,7 +180,9 @@ describe('Notifications (e2e)', () => {
     it('returns 404 when deleting a missing notification', async () => {
       db.findUnique.mockResolvedValue(null);
 
-      await request(app.getHttpServer()).delete('/notifications/NOPE').expect(404);
+      await request(app.getHttpServer())
+        .delete('/notifications/NOPE')
+        .expect(404);
     });
   });
 
@@ -181,16 +190,22 @@ describe('Notifications (e2e)', () => {
     it('returns a generic 500 without leaking internals', async () => {
       db.findMany.mockRejectedValue(new Error('connection refused to db:5432'));
 
-      const res = await request(app.getHttpServer()).get('/notifications').expect(500);
+      const res = await request(app.getHttpServer())
+        .get('/notifications')
+        .expect(500);
 
       expect(res.body.success).toBe(false);
-      expect(res.body.message).toBe('Something went wrong on our side. Please try again later.');
+      expect(res.body.message).toBe(
+        'Something went wrong on our side. Please try again later.'
+      );
       expect(JSON.stringify(res.body)).not.toContain('5432');
     });
 
     it('maps Prisma P2025 to a friendly 404', async () => {
       db.findUnique.mockResolvedValue({ event_id: 'N001' });
-      db.update.mockRejectedValue(Object.assign(new Error('x'), { code: 'P2025' }));
+      db.update.mockRejectedValue(
+        Object.assign(new Error('x'), { code: 'P2025' })
+      );
 
       const res = await request(app.getHttpServer())
         .patch('/notifications/N001')
