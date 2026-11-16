@@ -1,13 +1,3 @@
-> [!IMPORTANT]
-> The `dev` branch has the active work. The `main` branch has only released code. A maintainer merges `dev` into `main` when the team is ready to release. Therefore, it's normal for the `dev` branch to have more updated commits than the `main` branch.
->
-> Do this before you push code:
->
-> - Read the branching guide in the `dev` branch.
-> - Follow the steps in the guide.
->
-> The guide has the file name `README-Branching.md`.
-
 # Project Overview and Architecture
 
 ...
