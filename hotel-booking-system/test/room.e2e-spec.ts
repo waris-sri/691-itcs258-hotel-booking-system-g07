@@ -1,4 +1,4 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { user_type } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
@@ -93,6 +93,9 @@ describe('RoomsController (e2e)', () => {
       .useValue(prisma)
       .compile();
     app = moduleFixture.createNestApplication();
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true })
+    );
     await app.init();
     const adminLogin = await request(app.getHttpServer())
       .post('/auth/login')
@@ -109,8 +112,22 @@ describe('RoomsController (e2e)', () => {
   });
   beforeEach(() => jest.clearAllMocks());
 
-  it('requires authentication for rooms', async () => {
+  it('requires authentication for room details by ID', async () => {
     await request(app.getHttpServer()).get('/rooms/R001').expect(403);
+  });
+
+  it('allows unauthenticated guests to list and search rooms', async () => {
+    prisma.room.findMany.mockResolvedValue([mockRoom]);
+    await request(app.getHttpServer())
+      .get('/rooms')
+      .expect(200)
+      .expect(({ body }) => expect(body).toEqual([mockRoom]));
+
+    await request(app.getHttpServer())
+      .get('/rooms/search')
+      .query({ name: 'Grand' })
+      .expect(200)
+      .expect(({ body }) => expect(body).toEqual([mockRoom]));
   });
 
   it('allows authenticated users to list and view rooms', async () => {
@@ -126,6 +143,113 @@ describe('RoomsController (e2e)', () => {
       .set('Authorization', `Bearer ${regularToken}`)
       .expect(200)
       .expect(({ body }) => expect(body).toEqual(mockRoom));
+  });
+
+  describe('Search & Filters on /rooms', () => {
+    it('filters rooms by name, capacity, price, and availability date range', async () => {
+      prisma.room.findMany.mockResolvedValue([mockRoom]);
+      const res = await request(app.getHttpServer())
+        .get('/rooms')
+        .query({
+          name: 'Grand',
+          min_capacity: '2',
+          max_capacity: '4',
+          min_price: '2000',
+          max_price: '5000',
+          check_in_datetime: '2026-12-01T14:00:00.000Z',
+          check_out_datetime: '2026-12-05T12:00:00.000Z',
+        })
+        .expect(200);
+
+      expect(res.body).toEqual([mockRoom]);
+      expect(prisma.room.findMany).toHaveBeenCalledWith({
+        where: expect.objectContaining({
+          is_active: true,
+          name: { contains: 'Grand', mode: 'insensitive' },
+          capacity: { gte: 2, lte: 4 },
+          price_per_night: { gte: 2000, lte: 5000 },
+          booking: expect.any(Object),
+        }),
+        orderBy: { capacity: 'asc' },
+      });
+    });
+
+    it('returns empty array when no rooms match search', async () => {
+      prisma.room.findMany.mockResolvedValue([]);
+      const res = await request(app.getHttpServer())
+        .get('/rooms/search')
+        .query({ name: 'NonexistentRoom' })
+        .expect(200);
+
+      expect(res.body).toEqual([]);
+    });
+
+    it('returns 400 when check-out is before check-in', async () => {
+      await request(app.getHttpServer())
+        .get('/rooms')
+        .query({
+          check_in_datetime: '2026-12-05T12:00:00.000Z',
+          check_out_datetime: '2026-12-01T14:00:00.000Z',
+        })
+        .expect(400);
+    });
+
+    it('returns 400 when only check-in date is provided', async () => {
+      await request(app.getHttpServer())
+        .get('/rooms')
+        .query({
+          check_in_datetime: '2026-12-01T14:00:00.000Z',
+        })
+        .expect(400);
+    });
+
+    it('returns 400 when only check-out date is provided', async () => {
+      await request(app.getHttpServer())
+        .get('/rooms')
+        .query({
+          check_out_datetime: '2026-12-05T12:00:00.000Z',
+        })
+        .expect(400);
+    });
+
+    it('returns 400 when min_capacity > max_capacity', async () => {
+      await request(app.getHttpServer())
+        .get('/rooms')
+        .query({
+          min_capacity: '10',
+          max_capacity: '2',
+        })
+        .expect(400);
+    });
+
+    it('returns 400 when min_price > max_price', async () => {
+      await request(app.getHttpServer())
+        .get('/rooms')
+        .query({
+          min_price: '5000',
+          max_price: '2000',
+        })
+        .expect(400);
+    });
+
+    it('returns 400 when min_capacity is below 1', async () => {
+      await request(app.getHttpServer())
+        .get('/rooms')
+        .query({
+          min_capacity: '0',
+        })
+        .expect(400);
+    });
+
+    it('returns 400 when date is not a valid ISO string', async () => {
+      await request(app.getHttpServer())
+        .get('/rooms')
+        .query({
+          check_in_datetime: 'not-a-date',
+          check_out_datetime: 'also-not-a-date',
+        })
+        .expect(400);
+    });
   });
 
   it('restricts room creation, update, and deletion to Admins', async () => {

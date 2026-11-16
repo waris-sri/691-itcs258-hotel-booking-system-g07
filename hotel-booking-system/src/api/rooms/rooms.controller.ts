@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
@@ -20,6 +21,7 @@ import {
 import { RoomsService } from './rooms.service';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
+import { SearchRoomsQueryDto } from './dto/search-rooms-query.dto';
 import { Room } from './entities/room.entity';
 import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
@@ -65,14 +67,40 @@ export class RoomsController {
 
   @Public()
   @Get()
-  @ApiOperation({ summary: 'Retrieve all rooms' })
-  @ApiResponse({ status: 200, description: 'List of all rooms.', type: [Room] })
-  findAll() {
-    return this.roomsService.findAll();
+  @ApiOperation({
+    summary: 'Retrieve all rooms or search with filter criteria',
+  })
+  @ApiResponse({ status: 200, description: 'List of rooms.', type: [Room] })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request - Invalid query parameters.',
+  })
+  findAll(@Query() query?: SearchRoomsQueryDto) {
+    return this.roomsService.findAll(query);
+  }
+
+  @Public()
+  @Get('search')
+  @ApiOperation({
+    summary:
+      'Search for available rooms based on date range, capacity, price, and room name',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'List of available rooms matching search criteria.',
+    type: [Room],
+  })
+  @ApiResponse({
+    status: 400,
+    description:
+      'Bad Request - Invalid date range, capacity, or price parameters.',
+  })
+  search(@Query() query: SearchRoomsQueryDto) {
+    return this.roomsService.searchAvailableRooms(query);
   }
 
   @Roles(user_type.Regular)
-  @Get()
+  @Get('active')
   @ApiOperation({ summary: 'Retrieve all active rooms' })
   @ApiResponse({
     status: 200,

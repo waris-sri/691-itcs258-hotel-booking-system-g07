@@ -4,16 +4,24 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { room_status } from '@prisma/client';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
+import { SearchRoomsQueryDto } from './dto/search-rooms-query.dto';
 import { PrismaService } from '../../prisma/prisma.service';
-// import { PrismaService } from '@prisma/client';
+
+const BLOCKING: room_status[] = [
+  room_status.Pending,
+  room_status.Approved,
+  room_status.Paid,
+];
 
 @Injectable()
 export class RoomsService {
   constructor(private readonly prisma: PrismaService) {}
 
   private readonly logger = new Logger('RoomsService');
+
   async create(dto: CreateRoomDto) {
     this.logger.log(`Creating Room: ${dto.name}`);
     try {
@@ -38,9 +46,124 @@ export class RoomsService {
     }
   }
 
-  findAll() {
+  findAll(query?: SearchRoomsQueryDto) {
+    if (
+      query &&
+      (query.name !== undefined ||
+        query.check_in_datetime !== undefined ||
+        query.check_out_datetime !== undefined ||
+        query.min_capacity !== undefined ||
+        query.max_capacity !== undefined ||
+        query.min_price !== undefined ||
+        query.max_price !== undefined)
+    ) {
+      return this.searchAvailableRooms(query);
+    }
     this.logger.log(`Finding All Rooms`);
     return this.prisma.room.findMany();
+  }
+
+  searchAvailableRooms(q: SearchRoomsQueryDto) {
+    this.logger.log(
+      `Searching available rooms with query: ${JSON.stringify(q)}`
+    );
+
+    const hasCheckIn =
+      q.check_in_datetime !== undefined &&
+      q.check_in_datetime !== null &&
+      q.check_in_datetime !== '';
+    const hasCheckOut =
+      q.check_out_datetime !== undefined &&
+      q.check_out_datetime !== null &&
+      q.check_out_datetime !== '';
+
+    if ((hasCheckIn && !hasCheckOut) || (!hasCheckIn && hasCheckOut)) {
+      throw new BadRequestException(
+        'Both check_in_datetime and check_out_datetime must be provided together.'
+      );
+    }
+
+    let start: Date | undefined;
+    let end: Date | undefined;
+
+    if (hasCheckIn && hasCheckOut) {
+      start = new Date(q.check_in_datetime!);
+      end = new Date(q.check_out_datetime!);
+
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+        throw new BadRequestException(
+          'check_in_datetime and check_out_datetime must be valid ISO date strings.'
+        );
+      }
+
+      if (end <= start) {
+        throw new BadRequestException(
+          'check_out_datetime must be after check_in_datetime.'
+        );
+      }
+    }
+
+    const minCap =
+      q.min_capacity !== undefined ? Number(q.min_capacity) : undefined;
+    const maxCap =
+      q.max_capacity !== undefined ? Number(q.max_capacity) : undefined;
+    const minPrice =
+      q.min_price !== undefined ? Number(q.min_price) : undefined;
+    const maxPrice =
+      q.max_price !== undefined ? Number(q.max_price) : undefined;
+
+    if (minCap !== undefined && maxCap !== undefined && minCap > maxCap) {
+      throw new BadRequestException(
+        'min_capacity cannot be greater than max_capacity.'
+      );
+    }
+
+    if (
+      minPrice !== undefined &&
+      maxPrice !== undefined &&
+      minPrice > maxPrice
+    ) {
+      throw new BadRequestException(
+        'min_price cannot be greater than max_price.'
+      );
+    }
+
+    const where: any = {
+      is_active: true,
+    };
+
+    if (q.name) {
+      where.name = { contains: q.name, mode: 'insensitive' };
+    }
+
+    if (minCap !== undefined || maxCap !== undefined) {
+      where.capacity = {
+        ...(minCap !== undefined ? { gte: minCap } : {}),
+        ...(maxCap !== undefined ? { lte: maxCap } : {}),
+      };
+    }
+
+    if (minPrice !== undefined || maxPrice !== undefined) {
+      where.price_per_night = {
+        ...(minPrice !== undefined ? { gte: minPrice } : {}),
+        ...(maxPrice !== undefined ? { lte: maxPrice } : {}),
+      };
+    }
+
+    if (start && end) {
+      where.booking = {
+        none: {
+          status: { in: BLOCKING },
+          check_in_datetime: { lt: end },
+          check_out_datetime: { gt: start },
+        },
+      };
+    }
+
+    return this.prisma.room.findMany({
+      where,
+      orderBy: { capacity: 'asc' },
+    });
   }
 
   async findOne(room_id: string) {
@@ -107,7 +230,7 @@ export class RoomsService {
     const room = await this.prisma.room.findMany({
       where: { is_active: true },
     });
-    if (!room) {
+    if (!room || room.length === 0) {
       this.logger.error(`No active room available`);
       throw new NotFoundException('No active room available');
     }
@@ -145,7 +268,7 @@ export class RoomsService {
           room_id: id,
         },
         data: {
-          is_active: false,
+          is_active: true,
         },
       });
       this.logger.log(

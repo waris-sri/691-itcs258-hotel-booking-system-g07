@@ -3,6 +3,7 @@ import { RoomsController } from './rooms.controller';
 import { RoomsService } from './rooms.service';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
+import { SearchRoomsQueryDto } from './dto/search-rooms-query.dto';
 import { JwtAuthGuard } from '../../auth/guards/jwt.auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
 import { CacheInterceptor } from '@nestjs/cache-manager';
@@ -14,6 +15,7 @@ describe('RoomsController', () => {
   const mockRoomsService = {
     create: jest.fn(),
     findAll: jest.fn(),
+    searchAvailableRooms: jest.fn(),
     findActive: jest.fn(),
     findOne: jest.fn(),
     update: jest.fn(),
@@ -74,14 +76,44 @@ describe('RoomsController', () => {
   });
 
   describe('findAll', () => {
-    it('should return an array of rooms', async () => {
+    it('should return an array of rooms without query', async () => {
       const expectedResult = [{ room_id: 'R001', name: 'Test Room' }];
 
       mockRoomsService.findAll.mockResolvedValue(expectedResult);
 
       const result = await controller.findAll();
 
-      expect(service.findAll).toHaveBeenCalled();
+      expect(service.findAll).toHaveBeenCalledWith(undefined);
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should pass query dto to service.findAll when query parameters exist', async () => {
+      const query: SearchRoomsQueryDto = { name: 'Deluxe', min_capacity: 2 };
+      const expectedResult = [{ room_id: 'R001', name: 'Deluxe Room' }];
+
+      mockRoomsService.findAll.mockResolvedValue(expectedResult);
+
+      const result = await controller.findAll(query);
+
+      expect(service.findAll).toHaveBeenCalledWith(query);
+      expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('search', () => {
+    it('should search available rooms via search endpoint', async () => {
+      const query: SearchRoomsQueryDto = {
+        name: 'Deluxe',
+        min_capacity: 2,
+        max_price: 3000,
+      };
+      const expectedResult = [{ room_id: 'R001', name: 'Deluxe Suite' }];
+
+      mockRoomsService.searchAvailableRooms.mockResolvedValue(expectedResult);
+
+      const result = await controller.search(query);
+
+      expect(service.searchAvailableRooms).toHaveBeenCalledWith(query);
       expect(result).toEqual(expectedResult);
     });
   });

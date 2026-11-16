@@ -113,7 +113,7 @@ describe('RoomsController (Integration)', () => {
   });
 
   describe('GET /rooms', () => {
-    it('should return an array of rooms (200)', async () => {
+    it('should return an array of rooms (200) without query', async () => {
       prisma.room.findMany.mockResolvedValue([mockRoom]);
 
       const response = await request(app.getHttpServer())
@@ -122,6 +122,106 @@ describe('RoomsController (Integration)', () => {
 
       expect(response.body).toEqual([mockRoom]);
       expect(prisma.room.findMany).toHaveBeenCalled();
+    });
+
+    it('should filter rooms when query parameters are provided (200)', async () => {
+      prisma.room.findMany.mockResolvedValue([mockRoom]);
+
+      const response = await request(app.getHttpServer())
+        .get('/rooms')
+        .query({
+          name: 'Suite',
+          min_capacity: 2,
+          max_capacity: 6,
+          min_price: 1000,
+          max_price: 6000,
+          check_in_datetime: '2026-12-01T14:00:00.000Z',
+          check_out_datetime: '2026-12-05T12:00:00.000Z',
+        })
+        .expect(200);
+
+      expect(response.body).toEqual([mockRoom]);
+      expect(prisma.room.findMany).toHaveBeenCalledWith({
+        where: expect.objectContaining({
+          is_active: true,
+          name: { contains: 'Suite', mode: 'insensitive' },
+          capacity: { gte: 2, lte: 6 },
+          price_per_night: { gte: 1000, lte: 6000 },
+          booking: expect.any(Object),
+        }),
+        orderBy: { capacity: 'asc' },
+      });
+    });
+
+    it('should return 400 when check-out is before check-in', async () => {
+      await request(app.getHttpServer())
+        .get('/rooms')
+        .query({
+          check_in_datetime: '2026-12-05T14:00:00.000Z',
+          check_out_datetime: '2026-12-01T12:00:00.000Z',
+        })
+        .expect(400);
+    });
+
+    it('should return 400 when only check-in date is provided', async () => {
+      await request(app.getHttpServer())
+        .get('/rooms')
+        .query({
+          check_in_datetime: '2026-12-01T14:00:00.000Z',
+        })
+        .expect(400);
+    });
+
+    it('should return 400 when min_capacity > max_capacity', async () => {
+      await request(app.getHttpServer())
+        .get('/rooms')
+        .query({
+          min_capacity: 10,
+          max_capacity: 2,
+        })
+        .expect(400);
+    });
+
+    it('should return 400 when min_price > max_price', async () => {
+      await request(app.getHttpServer())
+        .get('/rooms')
+        .query({
+          min_price: 5000,
+          max_price: 1000,
+        })
+        .expect(400);
+    });
+  });
+
+  describe('GET /rooms/search', () => {
+    it('should return available rooms using dedicated search route (200)', async () => {
+      prisma.room.findMany.mockResolvedValue([mockRoom]);
+
+      const response = await request(app.getHttpServer())
+        .get('/rooms/search')
+        .query({
+          name: 'Presidential',
+          min_capacity: 2,
+        })
+        .expect(200);
+
+      expect(response.body).toEqual([mockRoom]);
+      expect(prisma.room.findMany).toHaveBeenCalled();
+    });
+  });
+
+  describe('GET /rooms/active', () => {
+    it('should return active rooms (200)', async () => {
+      prisma.room.findMany.mockResolvedValue([mockRoom]);
+
+      const response = await request(app.getHttpServer())
+        .get('/rooms/active')
+        .expect(200);
+
+      expect(response.body).toEqual([mockRoom]);
+      expect(prisma.room.findMany).toHaveBeenCalledWith({
+        where: { is_active: true },
+      });
     });
   });
 

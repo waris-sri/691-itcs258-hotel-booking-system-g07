@@ -10,7 +10,7 @@ import { Type } from 'class-transformer';
 
 export class SearchRoomsQueryDto {
   @ApiPropertyOptional({
-    description: 'Filter by room name',
+    description: 'Filter by room name (case-insensitive substring match)',
     example: 'Deluxe',
   })
   @IsOptional()
@@ -50,5 +50,26 @@ export class SearchRoomsQueryDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
+  @Min(1)
   max_capacity?: number;
+
+  @ApiPropertyOptional({
+    description: 'Minimum price per night',
+    example: 1000,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  min_price?: number;
+
+  @ApiPropertyOptional({
+    description: 'Maximum price per night',
+    example: 5000,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  max_price?: number;
 }

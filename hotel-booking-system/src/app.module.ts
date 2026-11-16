@@ -13,7 +13,6 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { redisStore } from 'cache-manager-redis-yet';
 import { existsSync } from 'fs';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
-import { SearchAndFiltersModule } from './api/search-and-filters/search-and-filters.module';
 import { NotificationsModule } from './api/notifications/notifications.module';
 
 const logger = new Logger('AppModule');
@@ -37,9 +36,8 @@ export class RedisCacheLifecycle implements OnModuleDestroy {
     UsersModule,
     RoomsModule,
     BookingsModule,
-    AuthModule,
-    SearchAndFiltersModule,
     NotificationsModule,
+    AuthModule,
     CacheModule.registerAsync({
       isGlobal: true,
       useFactory: async () => {
