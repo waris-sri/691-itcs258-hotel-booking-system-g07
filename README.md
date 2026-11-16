@@ -11,7 +11,7 @@
 - **Containerization:** Docker and Docker Compose
 - **Deployment:** Render
 
-## 1.2 Architecture
+## 1.2 System Architecture Diagram
 
 ```mermaid
 flowchart TD
@@ -36,7 +36,7 @@ flowchart TD
     %% ------------------------------------------------------------------------
     %% NESTJS APPLICATION CORE
     %% ------------------------------------------------------------------------
-    subgraph ApplicationLayer ["3. NestJS Application Layer (TypeScript / Node.js)"]
+    subgraph ApplicationLayer ["3. NestJS Application Layer (TypeScript)"]
         
         subgraph Pipeline ["Global Middleware & Inbound Pipeline"]
             AllExceptionsFilter["AllExceptionsFilter<br/>(Global Exception Handling)"]
@@ -91,7 +91,7 @@ flowchart TD
             TableUsers[("<strong>users</strong><br/>• user_id (PK)<br/>• email (Unique)<br/>• password (bcrypt)<br/>• role (Admin / Regular)")]
             TableRooms[("<strong>room</strong><br/>• room_id (PK)<br/>• capacity, price_per_night<br/>• is_active")]
             TableBookings[("<strong>booking</strong><br/>• booking_id (PK)<br/>• check_in_datetime, check_out_datetime<br/>• status (Pending / Approved / Cancelled / Paid)")]
-            TableNotificationEvents[("notification_event<br/>• event_id (PK)<br/>• event_type (Created / Cancelled / Status_Changed)<br/>• booking_id (FK), user_id (FK)")]
+            TableNotificationEvents[("<strong>notification_event</strong><br/>• event_id (PK)<br/>• event_type (Created / Cancelled / Status_Changed)<br/>• booking_id (FK), user_id (FK)")]
         end
     end
 
