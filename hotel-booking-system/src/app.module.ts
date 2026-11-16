@@ -59,7 +59,7 @@ export class RedisCacheLifecycle implements OnModuleDestroy {
           store.client.on('error', (error) => {
             logger.error(`Redis client error: ${error.message}`);
           });
-          redisClient = store.client as unknown as typeof redisClient;
+          redisClient = store.client;
           return { store };
         } catch {
           logger.warn('Redis unavailable, falling back to in-memory cache');

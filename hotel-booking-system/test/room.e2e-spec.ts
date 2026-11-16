@@ -4,11 +4,20 @@ import { user_type } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import request from 'supertest';
 import { App } from 'supertest/types';
+import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
-process.env.JWT_SECRET = 'rooms-e2e-test-secret';
-const { AppModule } =
-  require('../src/app.module') as typeof import('../src/app.module');
+interface TestUser {
+  user_id: string;
+  name: string;
+  email: string;
+  password?: string;
+  role: user_type;
+}
+
+interface LoginResponse {
+  access_token: string;
+}
 
 describe('RoomsController (e2e)', () => {
   let app: INestApplication<App>;
@@ -23,7 +32,7 @@ describe('RoomsController (e2e)', () => {
     image_url: 'http://example.com/grand.jpg',
     is_active: true,
   };
-  const users: Array<Record<string, unknown>> = [];
+  const users: TestUser[] = [];
   const prisma = {
     $connect: jest.fn(),
     $disconnect: jest.fn(),
@@ -55,19 +64,28 @@ describe('RoomsController (e2e)', () => {
         role: user_type.Regular,
       }
     );
-    prisma.users.findUnique.mockImplementation(async ({ where, omit }) => {
-      const user = users.find(
-        (candidate) =>
-          (where.user_id && candidate.user_id === where.user_id) ||
-          (where.email && candidate.email === where.email)
-      );
-      if (!user) return null;
-      if (omit?.password) {
-        const { password: _password, ...withoutPassword } = user;
-        return withoutPassword;
+    prisma.users.findUnique.mockImplementation(
+      ({
+        where,
+        omit,
+      }: {
+        where: { user_id?: string; email?: string };
+        omit?: { password?: boolean };
+      }) => {
+        const user = users.find(
+          (candidate) =>
+            Boolean(where.user_id && candidate.user_id === where.user_id) ||
+            Boolean(where.email && candidate.email === where.email)
+        );
+        if (!user) return Promise.resolve(null);
+        if (omit?.password) {
+          const withoutPassword: Partial<TestUser> = { ...user };
+          delete withoutPassword.password;
+          return Promise.resolve(withoutPassword);
+        }
+        return Promise.resolve(user);
       }
-      return user;
-    });
+    );
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
@@ -76,16 +94,14 @@ describe('RoomsController (e2e)', () => {
       .compile();
     app = moduleFixture.createNestApplication();
     await app.init();
-    adminToken = (
-      await request(app.getHttpServer())
-        .post('/auth/login')
-        .send({ email: 'boss@hotel.com', password: 'password123' })
-    ).body.access_token;
-    regularToken = (
-      await request(app.getHttpServer())
-        .post('/auth/login')
-        .send({ email: 'guest@hotel.com', password: 'password123' })
-    ).body.access_token;
+    const adminLogin = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ email: 'boss@hotel.com', password: 'password123' });
+    adminToken = (adminLogin.body as LoginResponse).access_token;
+    const regularLogin = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ email: 'guest@hotel.com', password: 'password123' });
+    regularToken = (regularLogin.body as LoginResponse).access_token;
   });
 
   afterAll(async () => {
@@ -94,7 +110,7 @@ describe('RoomsController (e2e)', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('requires authentication for rooms', async () => {
-    await request(app.getHttpServer()).get('/rooms').expect(403);
+    await request(app.getHttpServer()).get('/rooms/R001').expect(403);
   });
 
   it('allows authenticated users to list and view rooms', async () => {

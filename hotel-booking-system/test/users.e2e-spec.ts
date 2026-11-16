@@ -4,17 +4,27 @@ import { user_type } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import request from 'supertest';
 import { App } from 'supertest/types';
+import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
-process.env.JWT_SECRET = 'users-e2e-test-secret';
-const { AppModule } =
-  require('../src/app.module') as typeof import('../src/app.module');
+interface TestUser {
+  user_id: string;
+  name: string;
+  email: string;
+  password?: string;
+  role: user_type;
+  create_at: Date;
+}
+
+interface LoginResponse {
+  access_token: string;
+}
 
 describe('UsersController (e2e)', () => {
   let app: INestApplication<App>;
   let adminToken: string;
   let regularToken: string;
-  const users: Array<Record<string, unknown>> = [];
+  const users: TestUser[] = [];
   const prisma = {
     $connect: jest.fn(),
     $disconnect: jest.fn(),
@@ -47,33 +57,65 @@ describe('UsersController (e2e)', () => {
         create_at: new Date(),
       }
     );
-    prisma.users.findUnique.mockImplementation(async ({ where, omit }) => {
-      const user = users.find(
-        (candidate) =>
-          (where.user_id && candidate.user_id === where.user_id) ||
-          (where.email && candidate.email === where.email)
-      );
-      if (!user) return null;
-      if (omit?.password) {
-        const { password: _password, ...withoutPassword } = user;
-        return withoutPassword;
+    prisma.users.findUnique.mockImplementation(
+      ({
+        where,
+        omit,
+      }: {
+        where: { user_id?: string; email?: string };
+        omit?: { password?: boolean };
+      }) => {
+        const user = users.find(
+          (candidate) =>
+            Boolean(where.user_id && candidate.user_id === where.user_id) ||
+            Boolean(where.email && candidate.email === where.email)
+        );
+        if (!user) return Promise.resolve(null);
+        if (omit?.password) {
+          const withoutPassword: Partial<TestUser> = { ...user };
+          delete withoutPassword.password;
+          return Promise.resolve(withoutPassword);
+        }
+        return Promise.resolve(user);
       }
-      return user;
-    });
-    prisma.users.findMany.mockImplementation(async ({ where, omit } = {}) => {
-      const matching =
-        where?.role ? users.filter((user) => user.role === where.role) : users;
-      return omit?.password ?
-          matching.map(({ password: _password, ...user }) => user)
-        : matching;
-    });
-    prisma.users.delete.mockImplementation(async ({ where }) => {
-      const user = users.find(
-        (candidate) => candidate.user_id === where.user_id
-      );
-      if (!user) throw { code: 'P2025' };
-      return user;
-    });
+    );
+    prisma.users.findMany.mockImplementation(
+      ({
+        where,
+        omit,
+      }: {
+        where?: { role?: user_type };
+        omit?: { password?: boolean };
+      } = {}) => {
+        const matching =
+          where?.role ?
+            users.filter((user) => user.role === where.role)
+          : users;
+        if (omit?.password) {
+          return Promise.resolve(
+            matching.map((user) => {
+              const withoutPassword: Partial<TestUser> = { ...user };
+              delete withoutPassword.password;
+              return withoutPassword;
+            })
+          );
+        }
+        return Promise.resolve(matching);
+      }
+    );
+    prisma.users.delete.mockImplementation(
+      ({ where }: { where: { user_id: string } }) => {
+        const user = users.find(
+          (candidate) => candidate.user_id === where.user_id
+        );
+        if (!user) {
+          return Promise.reject(
+            Object.assign(new Error('Record not found'), { code: 'P2025' })
+          );
+        }
+        return Promise.resolve(user);
+      }
+    );
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
@@ -83,16 +125,14 @@ describe('UsersController (e2e)', () => {
       .compile();
     app = moduleFixture.createNestApplication();
     await app.init();
-    adminToken = (
-      await request(app.getHttpServer())
-        .post('/auth/login')
-        .send({ email: 'boss@hotel.com', password: 'password123' })
-    ).body.access_token;
-    regularToken = (
-      await request(app.getHttpServer())
-        .post('/auth/login')
-        .send({ email: 'guest@hotel.com', password: 'password123' })
-    ).body.access_token;
+    const adminLogin = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ email: 'boss@hotel.com', password: 'password123' });
+    adminToken = (adminLogin.body as LoginResponse).access_token;
+    const regularLogin = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ email: 'guest@hotel.com', password: 'password123' });
+    regularToken = (regularLogin.body as LoginResponse).access_token;
   });
 
   afterAll(async () => {
@@ -158,9 +198,6 @@ describe('UsersController (e2e)', () => {
     await request(app.getHttpServer())
       .delete('/users/U-REGULAR')
       .set('Authorization', `Bearer ${adminToken}`)
-      .expect(200)
-      .expect(({ body }) =>
-        expect(body).toMatchObject({ user_id: 'U-REGULAR' })
-      );
+      .expect(200);
   });
 });

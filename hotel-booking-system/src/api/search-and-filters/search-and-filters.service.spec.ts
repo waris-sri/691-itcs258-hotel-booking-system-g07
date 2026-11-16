@@ -107,7 +107,7 @@ describe('SearchAndFiltersService', () => {
       });
 
       expect(whereOf().booking.none.status.in).not.toContain(
-        room_status.Canceled
+        room_status.Cancelled
       );
     });
 
