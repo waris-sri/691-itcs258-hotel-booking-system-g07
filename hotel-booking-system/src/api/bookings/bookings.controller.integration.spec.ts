@@ -182,6 +182,38 @@ describe('BookingsController (Integration)', () => {
     });
   });
 
+  describe('GET /bookings/booking/:bookingId', () => {
+    it('allows an Admin to retrieve any booking without an owner filter', async () => {
+      actor = admin;
+      prisma.booking.findFirst.mockResolvedValue(mockBooking);
+
+      const response = await request(app.getHttpServer())
+        .get('/bookings/booking/B001')
+        .expect(200);
+
+      expect(response.body.booking_id).toBe('B001');
+      expect(prisma.booking.findFirst).toHaveBeenCalledWith({
+        where: { booking_id: 'B001' },
+      });
+    });
+
+    it('returns 404 when the booking does not exist', async () => {
+      actor = admin;
+      prisma.booking.findFirst.mockResolvedValue(null);
+
+      await request(app.getHttpServer())
+        .get('/bookings/booking/missing')
+        .expect(404);
+    });
+
+    it('rejects a Regular user', async () => {
+      await request(app.getHttpServer())
+        .get('/bookings/booking/B001')
+        .expect(403);
+      expect(prisma.booking.findFirst).not.toHaveBeenCalled();
+    });
+  });
+
   describe('GET /bookings/:userId', () => {
     it('allows an Admin to retrieve bookings for a specified user', async () => {
       actor = admin;

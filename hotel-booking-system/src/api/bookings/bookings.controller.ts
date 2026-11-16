@@ -139,6 +139,17 @@ export class BookingsController {
   }
 
   @Roles(user_type.Admin)
+  @Get('booking/:bookingId')
+  @ApiOperation({ summary: 'Retrieve any booking by ID (Admin only)' })
+  @ApiParam({ name: 'bookingId', description: 'Booking ID', example: 'B001' })
+  @ApiResponse({ status: 200, description: 'Booking details.' })
+  @ApiResponse({ status: 403, description: 'Forbidden - Requires Admin role.' })
+  @ApiResponse({ status: 404, description: 'Booking not found.' })
+  findBookingById(@Param('bookingId') bookingId: string) {
+    return this.bookingsService.findOneForUser(bookingId);
+  }
+
+  @Roles(user_type.Admin)
   @Get(':userId')
   @UseInterceptors(CacheInterceptor)
   @ApiOperation({

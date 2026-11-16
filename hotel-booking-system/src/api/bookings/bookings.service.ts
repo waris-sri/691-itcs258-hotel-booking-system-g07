@@ -10,12 +10,14 @@ import { user_type } from '@prisma/client';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 import { PrismaService } from '../../prisma/prisma.service';
+
 // import { PrismaService } from '@prisma/client';
 
 @Injectable()
 export class BookingsService {
-  constructor(private readonly prisma: PrismaService) {}
   private readonly logger = new Logger('BookingsService');
+
+  constructor(private readonly prisma: PrismaService) {}
 
   async create(createBookingDto: CreateBookingDto, userId: string) {
     if (!createBookingDto.room_id) {
@@ -47,10 +49,10 @@ export class BookingsService {
     });
     if (conflictingBooking) {
       this.logger.error(
-        `Room ${createBookingDto.room_id} is already booked for the selected dates, which are check-in on ${checkIn.toDateString()} at ${checkIn.toLocaleTimeString()}, check-out on ${checkOut.toLocaleDateString()} at ${checkOut.toLocaleTimeString()})`
+        `Room ${createBookingDto.room_id} is already booked for the selected dates (Booking ID: ${conflictingBooking.booking_id}), which are check-in on ${checkIn.toDateString()} at ${checkIn.toLocaleTimeString()}, check-out on ${checkOut.toLocaleDateString()} at ${checkOut.toLocaleTimeString()})`
       );
       throw new ConflictException(
-        `Room ${createBookingDto.room_id} is already booked for the selected dates, which are check-in on ${checkIn.toDateString()} at ${checkIn.toLocaleTimeString()}, check-out on ${checkOut.toLocaleDateString()} at ${checkOut.toLocaleTimeString()})`
+        `Room ${createBookingDto.room_id} is already booked for the selected dates (Booking ID: ${conflictingBooking.booking_id}), which are check-in on ${checkIn.toDateString()} at ${checkIn.toLocaleTimeString()}, check-out on ${checkOut.toLocaleDateString()} at ${checkOut.toLocaleTimeString()})`
       );
     }
 
@@ -91,7 +93,7 @@ export class BookingsService {
       orderBy: { created_at: 'desc' },
     });
   }
-  async findOneForUser(booking_id: string, userId: string) {
+  async findOneForUser(booking_id: string, userId?: string) {
     this.logger.log(`Finding a booking with Booking ID: ${booking_id}`);
     const booking = await this.prisma.booking.findFirst({
       where: { booking_id, user_id: userId },
@@ -184,7 +186,7 @@ export class BookingsService {
       });
       if (conflictingBooking) {
         throw new ConflictException(
-          `Room ${booking.room_id} is already booked for the selected dates`
+          `Room ${booking.room_id} is already booked for the selected dates (Booking ID: ${conflictingBooking.booking_id})`
         );
       }
 
