@@ -14,11 +14,144 @@
 ## 1.2 Architecture
 
 ```mermaid
-graph TD;
-    A-->B;
-    A-->C;
-    B-->D;
-    C-->D;
+flowchart TD
+    %% ------------------------------------------------------------------------
+    %% CLIENT & TESTING LAYER
+    %% ------------------------------------------------------------------------
+    subgraph ClientLayer ["1. Client & Testing Layer"]
+        ClientApp["Client Applications<br/>(Web, Mobile, Postman, cURL)"]
+        SwaggerUI["Swagger UI / OpenAPI<br/>(/api-docs)"]
+        TestRunner["Testing Suite<br/>(Jest & Supertest - Unit/Integration/E2E)"]
+    end
+
+    %% ------------------------------------------------------------------------
+    %% INFRASTRUCTURE & RUNTIME PLATFORM
+    %% ------------------------------------------------------------------------
+    subgraph InfraLayer ["2. Containerization & Deployment Layer"]
+        Render["Render Cloud Platform<br/>(Production Web Service)"]
+        DockerCompose["Docker & Docker Compose<br/>(App: 8080->3000 | Redis: 6379)"]
+        GitHubActions["GitHub Actions CI/CD<br/>(Build, Test & Prisma Generate)"]
+    end
+
+    %% ------------------------------------------------------------------------
+    %% NESTJS APPLICATION CORE
+    %% ------------------------------------------------------------------------
+    subgraph AppLayer ["3. NestJS Application Layer (TypeScript / Node.js)"]
+        
+        subgraph Pipeline ["Global Middleware & Inbound Pipeline"]
+            ExceptionFilter["AllExceptionsFilter<br/>(Global Error Handling)"]
+            Validation["ValidationPipe<br/>(class-validator & transformer)"]
+            Throttler["ThrottlerGuard<br/>(Rate Limiting: 100 req/15m)"]
+        end
+
+        subgraph Security ["Authentication & Authorization"]
+            JwtGuard["JwtAuthGuard & RolesGuard<br/>(Admin & Regular Roles)"]
+            PassportJwt["Passport JWT Strategy<br/>(JWT_SECRET & bcrypt)"]
+        end
+
+        subgraph Controllers ["API Controllers (Routing)"]
+            AuthCtrl["AuthController<br/>(/auth/register, /auth/login)"]
+            UsersCtrl["UsersController<br/>(/users)"]
+            RoomsCtrl["RoomsController<br/>(/rooms, search, active)"]
+            BookingsCtrl["BookingsController<br/>(/bookings)"]
+            NotifCtrl["NotificationsController<br/>(/notifications)"]
+            AppCtrl["AppController<br/>(/health check)"]
+        end
+
+        subgraph Services ["Service Layer (Business Logic)"]
+            AuthSvc["AuthService"]
+            UsersSvc["UsersService"]
+            RoomsSvc["RoomsService"]
+            BookingsSvc["BookingsService"]
+            NotifSvc["NotificationsService"]
+        end
+
+        subgraph DataAccess ["ORM & Data Access"]
+            PrismaSvc["PrismaService<br/>(@prisma/client & @prisma/adapter-pg)"]
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% CACHING LAYER
+    %% ------------------------------------------------------------------------
+    subgraph CacheLayer ["4. Caching & Memory Layer"]
+        RedisServer[("Redis Server<br/>(hotel-redis:6379)")]
+        CacheMgr["CacheModule<br/>(cache-manager-redis-yet)"]
+        MemFallback["In-Memory Cache Fallback<br/>(Local Dev Mode)"]
+    end
+
+    %% ------------------------------------------------------------------------
+    %% DATABASE & PERSISTENCE LAYER
+    %% ------------------------------------------------------------------------
+    subgraph DBStore ["5. Supabase (PostgreSQL) Database Layer"]
+        PgBouncer["Supabase PgBouncer Pooler<br/>(Port 6543 / DATABASE_URL)"]
+        DirectConn["Direct PostgreSQL Connection<br/>(Port 5432 / DIRECT_URL)"]
+
+        subgraph Tables ["PostgreSQL Tables (schema.prisma)"]
+            T_Users[("users<br/>• user_id (PK)<br/>• email (Unique)<br/>• role (Admin/Regular)")]
+            T_Rooms[("room<br/>• room_id (PK)<br/>• capacity, price<br/>• is_active")]
+            T_Bookings[("booking<br/>• booking_id (PK)<br/>• check_in/out<br/>• status (Pending/Approved/Paid/Cancelled)")]
+            T_Notifs[("notification_event<br/>• event_id (PK)<br/>• event_type<br/>• booking_id (FK), user_id (FK)")]
+        end
+    end
+
+    %% ------------------------------------------------------------------------
+    %% CONNECTIONS & FLOW
+    %% ------------------------------------------------------------------------
+    %% Inbound requests
+    ClientApp -->|HTTP / JSON Requests| Pipeline
+    SwaggerUI -->|API Exploration| Pipeline
+    TestRunner -->|E2E HTTP Mock Requests| Pipeline
+
+    %% Pipeline to Security & Controllers
+    Pipeline --> Throttler
+    Throttler --> ExceptionFilter
+    ExceptionFilter --> Validation
+    Validation --> JwtGuard
+    JwtGuard -.->|Validate Claims| PassportJwt
+
+    %% Route to Controllers
+    JwtGuard --> AuthCtrl
+    JwtGuard --> UsersCtrl
+    JwtGuard --> RoomsCtrl
+    JwtGuard --> BookingsCtrl
+    JwtGuard --> NotifCtrl
+    Pipeline --> AppCtrl
+
+    %% Controllers to Services
+    AuthCtrl --> AuthSvc
+    UsersCtrl --> UsersSvc
+    RoomsCtrl --> RoomsSvc
+    BookingsCtrl --> BookingsSvc
+    NotifCtrl --> NotifSvc
+
+    %% Caching relations
+    RoomsCtrl -.->|CacheInterceptor| CacheMgr
+    CacheMgr -->|Store / Read Cache| RedisServer
+    CacheMgr -.->|Fallback on Disconnect| MemFallback
+
+    %% Services to ORM
+    AuthSvc --> PrismaSvc
+    UsersSvc --> PrismaSvc
+    RoomsSvc --> PrismaSvc
+    BookingsSvc --> PrismaSvc
+    NotifSvc --> PrismaSvc
+
+    %% ORM to Supabase
+    PrismaSvc -->|Pooled Queries| PgBouncer
+    PrismaSvc -.->|Direct Migrations| DirectConn
+
+    %% Supabase internal table mapping
+    PgBouncer --> T_Users
+    PgBouncer --> T_Rooms
+    PgBouncer --> T_Bookings
+    PgBouncer --> T_Notifs
+
+    %% Infrastructure wrapping
+    GitHubActions -.->|CI/CD Pipeline| Render
+    DockerCompose -.->|Orchestrates| AppLayer
+    DockerCompose -.->|Orchestrates| RedisServer
+    Render -.->|Hosts Container| AppLayer
 ```
 
 # 2. Environment Setup Instructions
