@@ -14,6 +14,11 @@
 ## 1.2 System Architecture Diagram
 
 ```mermaid
+---
+config:
+  flowchart:
+    htmlLabels: false
+---
 flowchart TD
     %% ------------------------------------------------------------------------
     %% CLIENT & TESTING LAYER
