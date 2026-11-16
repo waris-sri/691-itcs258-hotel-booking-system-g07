@@ -88,11 +88,9 @@ flowchart TD
         DirectPostgreSqlConnection["Direct PostgreSQL Connection<br/>(Port 5432 / DIRECT_URL)"]
 
         subgraph DatabaseTables ["PostgreSQL Tables (schema.prisma)"]
-            TableUsers[("users<br/>• user_id (PK)<br/>• email (Unique)<br/>• password (bcrypt)<br/>• role (Admin / Regular)")]
-            TableRooms[("room<br/>• room_id (PK)<br/>• capacity, price_per_night<br/>• is_active")]
-            TableBookings[("booking<br/>• booking_id (PK)<br/>• check_in_datetime, check_out_datetime<br/>• status (Pending / Approved / Cancelled / Paid
-
-)")]
+            TableUsers[("<strong>users</strong><br/>• user_id (PK)<br/>• email (Unique)<br/>• password (bcrypt)<br/>• role (Admin / Regular)")]
+            TableRooms[("<strong>room</strong><br/>• room_id (PK)<br/>• capacity, price_per_night<br/>• is_active")]
+            TableBookings[("<strong>booking</strong><br/>• booking_id (PK)<br/>• check_in_datetime, check_out_datetime<br/>• status (Pending / Approved / Cancelled / Paid)")]
             TableNotificationEvents[("notification_event<br/>• event_id (PK)<br/>• event_type (Created / Cancelled / Status_Changed)<br/>• booking_id (FK), user_id (FK)")]
         end
     end
