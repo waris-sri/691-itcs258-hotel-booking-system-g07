@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   Logger,
@@ -50,7 +49,10 @@ export class AuthService {
       return user;
     } catch (e: any) {
       this.logger.error(`User cannot be created`);
-      throw new BadRequestException(e?.message ?? 'Failed to create user');
+      if (e?.code === 'P2002') {
+        throw new ConflictException(`User with email ${email} already exists`);
+      }
+      throw e;
     }
   }
 
@@ -65,9 +67,7 @@ export class AuthService {
       }
     } catch (e: any) {
       this.logger.error(`User with email ${email} not found`);
-      throw new BadRequestException(
-        e?.message ?? `User with email ${email} not found`
-      );
+      throw e;
     }
   }
 

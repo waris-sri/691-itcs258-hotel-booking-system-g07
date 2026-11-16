@@ -30,7 +30,9 @@ describe('NotificationsService', () => {
 
   describe('record', () => {
     it('creates an event linked to the booking', async () => {
-      prismaMock.notification_event.create.mockResolvedValue({ event_id: 'N001' });
+      prismaMock.notification_event.create.mockResolvedValue({
+        event_id: 'N001',
+      });
 
       await service.record(prismaMock, notification_event_type.Created, {
         booking_id: 'B001',
@@ -119,7 +121,9 @@ describe('NotificationsService', () => {
   describe('findOne', () => {
     it('should return a notification event if found', async () => {
       const expectedResult = { event_id: 'N001', message: 'Test notification' };
-      prismaMock.notification_event.findUnique.mockResolvedValue(expectedResult);
+      prismaMock.notification_event.findUnique.mockResolvedValue(
+        expectedResult
+      );
 
       await expect(service.findOne('N001')).resolves.toEqual(expectedResult);
       expect(prismaMock.notification_event.findUnique).toHaveBeenCalledWith({
@@ -131,13 +135,17 @@ describe('NotificationsService', () => {
       prismaMock.notification_event.findUnique.mockResolvedValue(null);
 
       await expect(service.findOne('NOPE')).rejects.toThrow(NotFoundException);
-      await expect(service.findOne('NOPE')).rejects.toThrow('Notification event with ID "NOPE" not found');
+      await expect(service.findOne('NOPE')).rejects.toThrow(
+        'Notification event with ID "NOPE" not found'
+      );
     });
   });
 
   describe('update', () => {
     it('updates an existing notification', async () => {
-      prismaMock.notification_event.findUnique.mockResolvedValue({ event_id: 'N001' });
+      prismaMock.notification_event.findUnique.mockResolvedValue({
+        event_id: 'N001',
+      });
       const updated = { event_id: 'N001', message: 'new' };
       prismaMock.notification_event.update.mockResolvedValue(updated);
 
@@ -153,15 +161,21 @@ describe('NotificationsService', () => {
     it('throws NotFoundException and does not update when the id is missing', async () => {
       prismaMock.notification_event.findUnique.mockResolvedValue(null);
 
-      await expect(service.update('NOPE', { message: 'x' })).rejects.toThrow(NotFoundException);
+      await expect(service.update('NOPE', { message: 'x' })).rejects.toThrow(
+        NotFoundException
+      );
       expect(prismaMock.notification_event.update).not.toHaveBeenCalled();
     });
   });
 
   describe('remove', () => {
     it('deletes an existing notification', async () => {
-      prismaMock.notification_event.findUnique.mockResolvedValue({ event_id: 'N001' });
-      prismaMock.notification_event.delete.mockResolvedValue({ event_id: 'N001' });
+      prismaMock.notification_event.findUnique.mockResolvedValue({
+        event_id: 'N001',
+      });
+      prismaMock.notification_event.delete.mockResolvedValue({
+        event_id: 'N001',
+      });
 
       await service.remove('N001');
 
