@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Injectable, Logger, Module, OnModuleDestroy } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseService } from './database.service';
@@ -12,8 +12,9 @@ import { AuthModule } from './auth/auth.module';
 import { CacheModule } from '@nestjs/cache-manager';
 import { redisStore } from 'cache-manager-redis-yet';
 import { existsSync } from 'fs';
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { SearchAndFiltersModule } from './api/search-and-filters/search-and-filters.module';
+import { NotificationsModule } from './api/notifications/notifications.module';
 
 const logger = new Logger('AppModule');
 
@@ -37,6 +38,8 @@ export class RedisCacheLifecycle implements OnModuleDestroy {
     RoomsModule,
     BookingsModule,
     AuthModule,
+    SearchAndFiltersModule,
+    NotificationsModule,
     CacheModule.registerAsync({
       isGlobal: true,
       useFactory: async () => {

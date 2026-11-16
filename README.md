@@ -35,17 +35,32 @@ docker run -d --name hotel-api --network hotel-net -p 127.0.0.1:8080:3000 --env-
 
 ### Examples command to log in.
 > [!NOTE]
-> Always use the `--% -L -X` flags:
-> - `--%`: stops parsing token
 > - `-L`: follows HTTP redirection
 > - `-X`: specifies HTTP method
+
+**For Windows**
+
+> [!NOTE]
+> Always use the `--%` flag to stop parsing tokens.
+
 ```bash
 curl.exe --% -L -X POST http://localhost:8080/users/login -H "Content-Type: application/json" -d "{\"email\": \"admin1@mail.com\", \"password\": \"pass123\"}"
 ```
 
+**For macOS/Linux**
+
+```bash
+curl -L -X POST http://localhost:8080/users/login -H "Content-Type: application/json" -d "{\"email\": \"admin1@mail.com\", \"password\": \"pass123\"}"
+```
+
 ## Without Docker
 
-...
+> [!NOTE]
+> This will run the system without Redis and falls back to using in-memory cache instead, since Redis is usually run in a Docker container.
+
+* `cd` to `hotel-booking-system/`.
+* Run `npm i` to install dependencies.
+* Run `npm run start`.
 
 # API Usage Examples
 
@@ -61,7 +76,7 @@ curl.exe --% -L -X POST http://localhost:8080/users/login -H "Content-Type: appl
 
 # System Architecture and Deployment
 
-### Table: Booking (Waris)
+### Table: Booking 
 
 | Field                | Required (Y) | Notes                                               |
 |----------------------|--------------|-----------------------------------------------------|
@@ -73,7 +88,7 @@ curl.exe --% -L -X POST http://localhost:8080/users/login -H "Content-Type: appl
 | `user_id`            | Y            | _(FK)_ Booking from `user_id`                       |
 | `room_id`            | Y            | _(FK)_ Reserve to `room_id`                         |
 
-### Table: Notification_Event (Wachiravich)
+### Table: Notification_Event 
 
 | Field        | Required (Y) | Notes                                              |
 |--------------|--------------|----------------------------------------------------|
@@ -84,7 +99,7 @@ curl.exe --% -L -X POST http://localhost:8080/users/login -H "Content-Type: appl
 | `booking_id` | Y            | _(FK)_ Notification about `booking_id`             |
 | `user_id`    | Y            | _(FK)_ Notification to `user_id`                   |
 
-### Table: Room (Warawuth)
+### Table: Room 
 
 | Field             | Required (Y) | Notes                       |
 |-------------------|--------------|-----------------------------|
@@ -96,7 +111,7 @@ curl.exe --% -L -X POST http://localhost:8080/users/login -H "Content-Type: appl
 | `image_url`       |              | Optional image URL          |
 | `is_active`       |              | Defaults to `true`          |
 
-### Table: Users (Warawuth)
+### Table: Users 
 
 | Field       | Required (Y) | Notes                          |
 |-------------|--------------|--------------------------------|

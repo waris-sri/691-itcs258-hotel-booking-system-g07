@@ -29,7 +29,7 @@ import { Roles } from '../../auth/guards/roles.decorator';
 import { user_type } from '@prisma/client';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
-@ApiTags('bookings')
+@ApiTags('Bookings')
 @ApiBearerAuth()
 @Controller('bookings')
 @Throttle({ default: { limit: 200, ttl: 10 * 60 * 1000 } })
