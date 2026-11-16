@@ -16,7 +16,7 @@
 ```mermaid
 ---
 config:
-    theme: 'redux-color'
+    theme: 'redux-dark-color'
 ---
 flowchart TD
     %% ------------------------------------------------------------------------
