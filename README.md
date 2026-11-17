@@ -1,3 +1,6 @@
+> [!NOTE]
+> The system is deployed on Render at https://six91-itcs258-691-itcs258-project-group-2.onrender.com/.
+
 # 0. Sample Data for Quick Testing
 ```json
 {
