@@ -78,10 +78,16 @@ describe('UsersService', () => {
     });
   });
 
+  describe('logout', () => {
+    it('should execute logout without error', () => {
+      expect(() => service.logout()).not.toThrow();
+    });
+  });
+
   describe('findAll', () => {
-    it('should return a list of users', async () => {
-      const users = [mockUser, mockAdminUser];
-      prisma.users.findMany.mockResolvedValue(users);
+    it('should return all users without password', async () => {
+      const mockUsers = [mockUser, mockAdminUser];
+      prisma.users.findMany.mockResolvedValue(mockUsers);
 
       const result = await service.findAll();
 
@@ -90,14 +96,13 @@ describe('UsersService', () => {
           password: true,
         },
       });
-      expect(result).toEqual(users);
+      expect(result).toEqual(mockUsers);
     });
   });
 
   describe('findAdmin', () => {
-    it('should return admin users when found', async () => {
-      const adminUsers = [mockAdminUser];
-      prisma.users.findMany.mockResolvedValue(adminUsers);
+    it('should return all admin users', async () => {
+      prisma.users.findMany.mockResolvedValue([mockAdminUser]);
 
       const result = await service.findAdmin();
 
@@ -107,10 +112,10 @@ describe('UsersService', () => {
           password: true,
         },
       });
-      expect(result).toEqual(adminUsers);
+      expect(result).toEqual([mockAdminUser]);
     });
 
-    it('should throw NotFoundException when no admin users exist', async () => {
+    it('should throw NotFoundException when no admin users found', async () => {
       prisma.users.findMany.mockResolvedValue([]);
 
       await expect(service.findAdmin()).rejects.toThrow(NotFoundException);
@@ -146,14 +151,16 @@ describe('UsersService', () => {
 
   describe('findOne', () => {
     it('should return user when found', async () => {
-      prisma.users.findUnique.mockResolvedValue(mockUser);
+      const { password, ...userWithoutPassword } = mockUser;
+      prisma.users.findUnique.mockResolvedValue(userWithoutPassword);
 
       const result = await service.findOne('U001');
 
       expect(prisma.users.findUnique).toHaveBeenCalledWith({
         where: { user_id: 'U001' },
+        omit: { password: true },
       });
-      expect(result).toEqual(mockUser);
+      expect(result).toEqual(userWithoutPassword);
     });
 
     it('should throw NotFoundException when user not found', async () => {
@@ -166,32 +173,39 @@ describe('UsersService', () => {
 
   describe('findProfile', () => {
     it('should return user profile by id', async () => {
-      prisma.users.findUnique.mockResolvedValue(mockUser);
+      const { password, ...userWithoutPassword } = mockUser;
+      prisma.users.findUnique.mockResolvedValue(userWithoutPassword);
 
       const result = await service.findProfile('U001');
 
       expect(prisma.users.findUnique).toHaveBeenCalledWith({
         where: { user_id: 'U001' },
+        omit: { password: true },
       });
-      expect(result).toEqual(mockUser);
+      expect(result).toEqual(userWithoutPassword);
     });
   });
 
   describe('remove', () => {
-    it('should successfully remove user', async () => {
-      prisma.users.delete.mockResolvedValue(mockUser);
+    it('should delete user and return deleted user without password', async () => {
+      const { password, ...userWithoutPassword } = mockUser;
+      prisma.users.delete.mockResolvedValue(userWithoutPassword);
 
       const result = await service.remove('U001');
 
       expect(prisma.users.delete).toHaveBeenCalledWith({
         where: { user_id: 'U001' },
-        omit: { password: true },
+        omit: {
+          password: true,
+        },
       });
-      expect(result).toEqual(mockUser);
+      expect(result).toEqual(userWithoutPassword);
     });
 
-    it('should throw NotFoundException when user to remove does not exist (P2025 error)', async () => {
-      prisma.users.delete.mockRejectedValue({ code: 'P2025' });
+    it('should throw NotFoundException when user not found for deletion', async () => {
+      const error: any = new Error('Record not found');
+      error.code = 'P2025';
+      prisma.users.delete.mockRejectedValue(error);
 
       await expect(service.remove('U999')).rejects.toThrow(NotFoundException);
       await expect(service.remove('U999')).rejects.toThrow(
@@ -199,13 +213,11 @@ describe('UsersService', () => {
       );
     });
 
-    it('should rethrow unknown database error', async () => {
-      const dbError = new Error('Database connection failed');
-      prisma.users.delete.mockRejectedValue(dbError);
+    it('should rethrow unexpected error during deletion', async () => {
+      const unexpectedError = new Error('Database connection failed');
+      prisma.users.delete.mockRejectedValue(unexpectedError);
 
-      await expect(service.remove('U001')).rejects.toThrow(
-        'Database connection failed'
-      );
+      await expect(service.remove('U001')).rejects.toThrow(unexpectedError);
     });
   });
 

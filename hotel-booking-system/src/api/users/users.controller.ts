@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   Param,
   Patch,
@@ -34,7 +35,6 @@ import { User } from './entities/user.entity';
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('users')
-@UseInterceptors(CacheInterceptor)
 @Throttle({ default: { limit: 200, ttl: 10 * 60 * 1000 } })
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
@@ -73,8 +73,25 @@ export class UsersController {
     this.usersService.login();
   }
 
+  @Public()
+  @Post('/logout')
+  @ApiOperation({ summary: 'Logout user (redirects to /auth/logout)' })
+  @ApiResponse({
+    status: 307,
+    description: 'Redirect to auth logout endpoint.',
+  })
+  @Redirect('/auth/logout', 307)
+  logout() {
+    this.usersService.logout();
+    return {
+      url: '/auth/logout',
+      statusCode: 307,
+    };
+  }
+
   @Roles(user_type.Admin)
   @Get()
+  @UseInterceptors(CacheInterceptor)
   @ApiOperation({ summary: 'Retrieve all users' })
   @ApiResponse({ status: 200, description: 'List of all users.', type: [User] })
   @ApiResponse({
@@ -91,6 +108,7 @@ export class UsersController {
 
   @Roles(user_type.Admin)
   @Get('/admin')
+  @UseInterceptors(CacheInterceptor)
   @ApiOperation({ summary: 'Retrieve all admin users' })
   @ApiResponse({
     status: 200,
@@ -142,9 +160,23 @@ export class UsersController {
     status: 401,
     description: 'Unauthorized - Missing or invalid token.',
   })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - You can only view your own user details.',
+  })
   @ApiResponse({ status: 404, description: 'User not found.' })
-  findOne(@Param('id') id: string) {
-    return this.usersService.findOne(id);
+  async findOne(@Param('id') id: string, @Req() req?: any) {
+    const user = await this.usersService.findOne(id);
+    if (
+      req?.user &&
+      req.user.role !== user_type.Admin &&
+      req.user.user_id !== id
+    ) {
+      throw new ForbiddenException(
+        'Forbidden - You can only view your own user details'
+      );
+    }
+    return user;
   }
 
   @Patch(':id')
@@ -170,9 +202,24 @@ export class UsersController {
     status: 401,
     description: 'Unauthorized - Missing or invalid token.',
   })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Cannot update other users.',
+  })
   @ApiResponse({ status: 404, description: 'User not found.' })
-  @Redirect() // Leave empty, the return object overrides it
-  async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+  @Redirect()
+  async update(
+    @Param('id') id: string,
+    @Body() updateUserDto: UpdateUserDto,
+    @Req() req?: any
+  ) {
+    if (
+      req?.user &&
+      req.user.role !== user_type.Admin &&
+      req.user.user_id !== id
+    ) {
+      throw new ForbiddenException('Forbidden - Cannot update other users');
+    }
     await this.usersService.update(id);
 
     return {

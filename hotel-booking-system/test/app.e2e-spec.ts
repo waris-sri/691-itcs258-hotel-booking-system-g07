@@ -10,6 +10,7 @@ describe('AppController (e2e)', () => {
   const mockPrismaService = {
     $connect: jest.fn(),
     $disconnect: jest.fn(),
+    $queryRaw: jest.fn(),
   };
 
   beforeAll(async () => {
@@ -35,5 +36,37 @@ describe('AppController (e2e)', () => {
   it('/ (GET)', async () => {
     const response = await request(app.getHttpServer()).get('/').expect(200);
     expect(response.text).toBe('Hello World!');
+  });
+
+  describe('/health (GET)', () => {
+    it('returns 200 when database is healthy', async () => {
+      mockPrismaService.$queryRaw.mockResolvedValueOnce([{ 1: 1 }]);
+      const response = await request(app.getHttpServer())
+        .get('/health')
+        .expect(200);
+
+      expect(response.body).toEqual({
+        status: 'ok',
+        database: 'connected',
+        framework: 'nestjs',
+      });
+      expect(mockPrismaService.$queryRaw).toHaveBeenCalled();
+    });
+
+    it('returns 503 when database is unavailable', async () => {
+      mockPrismaService.$queryRaw.mockRejectedValueOnce(
+        new Error('Database connection failed')
+      );
+      const response = await request(app.getHttpServer())
+        .get('/health')
+        .expect(503);
+
+      expect(response.body).toEqual({
+        status: 'error',
+        database: 'unavailable',
+        framework: 'nestjs',
+      });
+      expect(mockPrismaService.$queryRaw).toHaveBeenCalled();
+    });
   });
 });

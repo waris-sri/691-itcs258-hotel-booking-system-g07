@@ -99,7 +99,7 @@ export class RoomsController {
     return this.roomsService.searchAvailableRooms(query);
   }
 
-  @Roles(user_type.Regular)
+  @Roles(user_type.Regular, user_type.Admin)
   @Get('active')
   @ApiOperation({ summary: 'Retrieve all active rooms' })
   @ApiResponse({
@@ -113,7 +113,7 @@ export class RoomsController {
   })
   @ApiResponse({
     status: 403,
-    description: 'Forbidden - Requires Regular role.',
+    description: 'Forbidden - Requires Regular or Admin role.',
   })
   @ApiResponse({ status: 404, description: 'No active room available.' })
   findActive() {

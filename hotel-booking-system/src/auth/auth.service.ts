@@ -41,12 +41,13 @@ export class AuthService {
           name: name,
           email: email,
           password: hashed_password,
-          role: role,
+          role: role ?? 'Regular',
         },
       });
       this.logger.log(`User ${user.name} created successfully`);
 
-      return user;
+      const { password: _, ...userWithoutPassword } = user;
+      return userWithoutPassword;
     } catch (e: any) {
       this.logger.error(`User cannot be created`);
       if (e?.code === 'P2002') {
@@ -106,7 +107,8 @@ export class AuthService {
       this.logger.log(
         `Updated user ${updated_user.name} (ID:${updated_user.user_id}) successfully`
       );
-      return updated_user;
+      const { password: _, ...userWithoutPassword } = updated_user;
+      return userWithoutPassword;
     } catch (error: any) {
       // Prisma throws a specific error code (P2025) if the record is not found
       if (error.code === 'P2025') {

@@ -1,4 +1,13 @@
-import { Body, Controller, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  ForbiddenException,
+  Param,
+  Patch,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -12,6 +21,9 @@ import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { UpdateUserDto } from '../api/users/dto/update-user.dto';
 import { User } from '../api/users/entities/user.entity';
+import { JwtAuthGuard } from './guards/jwt.auth.guard';
+import { RolesGuard } from './guards/roles.guard';
+import { user_type } from '@prisma/client';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -85,6 +97,20 @@ export class AuthController {
     return this.authService.login(loginUserDto);
   }
 
+  @Post('logout')
+  @ApiOperation({ summary: 'Log out user session' })
+  @ApiResponse({
+    status: 200,
+    description: 'User logged out successfully.',
+    schema: {
+      example: { message: 'Logged out successfully' },
+    },
+  })
+  async logout() {
+    return { message: 'Logged out successfully' };
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Patch('update/:id')
   @ApiBearerAuth()
   @ApiOperation({
@@ -100,8 +126,28 @@ export class AuthController {
     description: 'User updated successfully.',
     type: User,
   })
+  @ApiResponse({
+    status: 403,
+    description:
+      'Forbidden - Cannot update other users or modify role without Admin permissions.',
+  })
   @ApiResponse({ status: 404, description: 'User with ID not found.' })
-  async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+  async update(
+    @Param('id') id: string,
+    @Body() updateUserDto: UpdateUserDto,
+    @Req() req?: any
+  ) {
+    if (req?.user) {
+      if (req.user.role !== user_type.Admin && req.user.user_id !== id) {
+        throw new ForbiddenException('You can only update your own profile');
+      }
+      if (
+        req.user.role !== user_type.Admin &&
+        updateUserDto.role !== undefined
+      ) {
+        throw new ForbiddenException('Only Admins can change user roles');
+      }
+    }
     return this.authService.update(id, updateUserDto);
   }
 }

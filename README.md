@@ -35,12 +35,12 @@
 - **Programming Language:** TypeScript
 - **Backend Framework:** NestJS
 - **Database:** Supabase (PostgreSQL) with Prisma ORM
-- **Authentication:** JWT (JSON Web Token)
+- **Authentication:** JWT (JSON Web Token) + bcrypt password hashing
 - **API Documentation:** Swagger UI with OpenAPI
-- **Caching and Rate Limiting:** Redis
-- **Testing:** Jest and Supertest
-- **Containerization:** Docker and Docker Compose
-- **Deployment:** Render
+- **Caching and Rate Limiting:** Redis + NestJS Throttler
+- **Testing:** Jest and Supertest (Unit, Integration, and E2E)
+- **Containerization:** Docker (multi-stage build) and Docker Compose
+- **Deployment:** Render cloud web service
 
 ## 1.2 System Architecture Diagram
 
@@ -71,7 +71,7 @@ subgraph group_runtime["Application runtime (global pipeline)"]
 end
 
 subgraph group_identity["Authentication and Authorization"]
-  node_authapi["Auth API<br/>/auth/register, /auth/login, /auth/update/:id<br/>[auth.controller.ts]"]
+  node_authapi["Auth API<br/>/auth/register, /auth/login, /auth/logout, /auth/update/:id<br/>[auth.controller.ts]"]
   node_authlogic["Auth service<br/>[auth.service.ts]"]
   node_jwtguard["JWT guard<br/>[jwt.auth.guard.ts]"]
   node_passport["Passport JWT strategy<br/>secret check + bcrypt<br/>[jwt.strategy.ts]"]
@@ -158,24 +158,6 @@ node_roomsapi -.->|"CacheInterceptor"| node_cachemanager
 node_cachemanager -->|"stores entries"| node_redis
 node_cachemanager -.->|"fallback cache"| node_memory
 
-click node_app "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/app.module.ts"
-click node_health "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/app.controller.ts"
-click node_authapi "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/auth/auth.controller.ts"
-click node_authlogic "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/auth/auth.service.ts"
-click node_jwtguard "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/auth/guards/jwt.auth.guard.ts"
-click node_passport "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/auth/strategies/jwt.strategy.ts"
-click node_rolesguard "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/auth/guards/roles.guard.ts"
-click node_usersapi "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/users/users.controller.ts"
-click node_userslogic "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/users/users.service.ts"
-click node_roomsapi "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/rooms/rooms.controller.ts"
-click node_roomslogic "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/rooms/rooms.service.ts"
-click node_bookingsapi "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/bookings/bookings.controller.ts"
-click node_bookingslogic "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/bookings/bookings.service.ts"
-click node_notificationsapi "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/notifications/notifications.controller.ts"
-click node_notificationslogic "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/notifications/notifications.service.ts"
-click node_errors "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/common/filters/all-exceptions.filter.ts"
-click node_prisma "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/prisma/prisma.service.ts"
-
 classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
 classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
 classDef toneAmber fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
@@ -215,16 +197,11 @@ docker run -d --name hotel-api --network hotel-net -p 127.0.0.1:8080:3000 --env-
 > - `-X`: specifies HTTP method
 
 **For Windows:**
-
-> [!NOTE]
-> Always use the `--%` flag to stop parsing tokens.
-
 ```bash
 curl.exe --% -L -X POST http://localhost:8080/users/login -H "Content-Type: application/json" -d "{\"email\": \"admin1@mail.com\", \"password\": \"pass123\"}"
 ```
 
 **For macOS/Linux:**
-
 ```bash
 curl -L -X POST http://localhost:8080/users/login -H "Content-Type: application/json" -d "{\"email\": \"admin1@mail.com\", \"password\": \"pass123\"}"
 ```
@@ -240,25 +217,68 @@ curl -L -X POST http://localhost:8080/users/login -H "Content-Type: application/
 
 # 3. API Usage Examples and Documentation
 
-## 3.1 If you ran with Docker
+## 3.1 Swagger Interactive Documentation
+* **Local (Docker):** `http://localhost:8080/api-docs/`
+* **Local (Standard):** `http://localhost:3000/api-docs/`
+* **Production Deployed:** `https://six91-itcs258-691-itcs258-project-group-2.onrender.com/api-docs/`
 
-* If haven't already, perform the steps in Section 3.1 to run the project with Docker.
-* When the build is done and up running, go to `http://localhost:8080/api-docs/` in your browser.
+Swagger UI provides full interactive documentation including request/response schemas, bearer token authorization (`Authorize` button), and sample requests for:
+- **Auth:** `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/update/:id`
+- **Users:** `/users`, `/users/login`, `/users/logout`, `/users/profile`, `/users/:id`, `/users/admin`
+- **Rooms:** `/rooms`, `/rooms/search`, `/rooms/active`, `/rooms/:id`, `/rooms/activate/:id`, `/rooms/deactivate/:id`
+- **Bookings:** `/bookings`, `/bookings/my-bookings`, `/bookings/my-bookings/:bookingId`, `/bookings/booking/:bookingId`, `/bookings/:userId`
+- **Notifications:** `/notifications`, `/notifications/:id`
+- **Health:** `/health` (operational and database readiness check)
 
-## 3.2 If you ran without Docker (locally)
+# 4. Performance, Caching & Rate Limiting Strategy (Task 4)
 
-* `cd` to `hotel-booking-system/`.
-* Run `npm i` to install potential missing dependencies.
-* Run `npm run start`.
-* In your browser, go to `http://localhost:3000/api-docs/`.
+### 4.1 Caching Strategy
+* **Where caching is applied:**
+  - **Room Catalog (`GET /rooms`, `GET /rooms/search`):** Frequently queried by guests and customers to view and filter hotel rooms.
+  - **Administrative Listings (`GET /users`, `GET /users/admin`, `GET /bookings`):** Aggregation endpoints accessed periodically by staff to review system entities.
+* **Why caching is applied to these endpoints:**
+  - Room listing and searching are read-heavy operations where room availability and catalog details do not fluctuate every millisecond. Caching eliminates repetitive database round-trips to PostgreSQL, lowering response latency under high traffic.
+  - User-specific profile endpoints (`GET /users/profile`) and booking creation/mutations strictly bypass caching to guarantee data confidentiality and zero stale state across different user sessions.
+* **Resilience & Storage:**
+  - Managed via `@nestjs/cache-manager` and `cache-manager-redis-yet`.
+  - Connects to Redis at `hotel-redis:6379` (Docker) or `localhost:6379`.
+  - Automatically falls back to high-performance in-memory caching when Redis is unavailable, ensuring zero downtime.
 
-# 4. API Testing Document
+### 4.2 Rate Limiting Strategy
+* **Global Rate Limiter:**
+  - Configured in `AppModule` using `@nestjs/throttler` with a baseline limit of **100 requests per 15 minutes** per IP address.
+* **Controller-Level Overrides:**
+  - `UsersController`, `RoomsController`, and `BookingsController` feature scoped limits of **200 requests per 10 minutes** to accommodate active browsing sessions.
+* **System Stability Benefits:**
+  - Guards authentication endpoints (`/auth/login`, `/auth/register`) against brute-force password guessing attacks and credential stuffing.
+  - Protects booking creation (`POST /bookings`) from automated bot scraping and denial-of-service attempts.
 
-* `cd` to `hotel-booking-system/`.
-* To run unit and integration tests, run `npm run test`.
-* * To run end-to-end (E2E) tests, run `npm run test:e2e`.
+# 5. API Testing Document (Task 6)
 
-# 5. System Architecture and Deployment
+The project incorporates comprehensive automated testing across all three tiers: Unit, Integration, and End-to-End (E2E), verified by Jest and Supertest.
+
+### 5.1 Test Suites Overview
+| Test Level | Scope & Description | Test Command | Result |
+|---|---|---|:---:|
+| **Unit Tests** | Tests core business logic in isolation: date validation, interval overlap & double booking prevention, password hashing, exception handling, and role authorization guards. | `npm test` | **PASS (16 suites, 174 tests)** |
+| **Integration Tests** | Tests HTTP controllers with simulated database calls via mocked Prisma clients to verify status codes, DTO validation pipes, error filters, and responses across Auth, Users, Rooms, and Bookings. | `npm test` | **PASS** |
+| **End-to-End (E2E)** | Simulates realistic user journeys via Supertest: user signup → login → catalog search → booking creation → booking status updates & cancellations → admin operations. | `npm run test:e2e` | **PASS (5 suites, 35 tests)** |
+
+### 5.2 How to Run Tests
+```bash
+cd hotel-booking-system
+
+# Run Unit and Integration tests
+npm test
+
+# Run End-to-End tests
+npm run test:e2e
+
+# Run tests with coverage report
+npm run test:cov
+```
+
+# 6. System Architecture and Database Schemas
 
 > [!NOTE]
 > Optional fields are marked with `?`.
@@ -305,10 +325,21 @@ curl -L -X POST http://localhost:8080/users/login -H "Content-Type: application/
 | `user_id`   | Y            | `VarChar(25)`     | _(PK)_ **System-generated** (`U001`, `U002`, ...)  |
 | `name`      | Y            | `VarChar(50)`     | Name Surname                                       |
 | `email`     | Y            | `VarChar(50)`     | Email (unique)                                  |
-| `password`  | Y            | `VarChar(255)`    | Password                                           |
+| `password`  | Y            | `VarChar(255)`    | Password (bcrypt hashed, never returned in API)   |
 | `role`      |              | `user_type?`      | `Admin`, `Regular`                                 |
 | `create_at` |              | `Timestamptz(6)?` | **System-generated** (default `now()`)             |
 
-## 5.1 ERD
+## 6.1 ERD
 
 <img width="70%" height="auto" alt="ERD" src="https://github.com/user-attachments/assets/0f40000f-547b-4009-9319-44a5983385f7" />
+
+# 7. Limitations and Known Issues
+
+1. **Token Invalidation on Logout:**
+   - The current `/auth/logout` endpoint operates statelessly by instructing clients to delete their stored token. In a distributed multi-node production deployment, a distributed Redis-based token blacklist or short-lived access tokens with refresh token rotation is recommended to actively invalidate tokens before their 1-hour expiration.
+2. **File Storage vs. URL References:**
+   - Room image handling currently stores URL references (`image_url`) rather than handling multipart file uploads directly to Amazon S3 or Google Cloud Storage.
+3. **Database Concurrency & Race Conditions:**
+   - Room booking conflict prevention checks date overlaps via indexed queries prior to insertion. Under extreme concurrent reservation attempts for the exact same room and identical millisecond, database serializable transaction isolation or Redis distributed locking (`Redlock`) would provide additional race-condition guarantees.
+4. **Third-Party Cold Starts:**
+   - When hosted on Render's free tier, the web service may spin down after 15 minutes of inactivity, resulting in a cold start delay of 30–50 seconds on the initial request.

@@ -27,6 +27,10 @@ export class UsersService {
     this.logger.log(`Redirecting to /auth/login`);
   }
 
+  logout() {
+    this.logger.log(`Redirecting to /auth/logout`);
+  }
+
   findAll() {
     this.logger.log(`Finding All Users`);
     return this.prisma.users.findMany({
@@ -53,7 +57,10 @@ export class UsersService {
 
   async findOne(user_id: string) {
     this.logger.log(`Finding User ${user_id}`);
-    const user = await this.prisma.users.findUnique({ where: { user_id } });
+    const user = await this.prisma.users.findUnique({
+      where: { user_id },
+      omit: { password: true },
+    });
     if (!user) {
       this.logger.error(`User ${user_id} not found`);
       throw new NotFoundException('User Not Found');

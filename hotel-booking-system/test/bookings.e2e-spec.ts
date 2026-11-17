@@ -26,6 +26,15 @@ interface TestBooking {
   [key: string]: unknown;
 }
 
+interface TestNotification {
+  event_id: string;
+  event_type: string;
+  message: string;
+  booking_id: string | null;
+  user_id: string | null;
+  created_at: Date;
+}
+
 interface LoginResponse {
   access_token: string;
 }
@@ -42,6 +51,7 @@ describe('Bookings API (e2e)', () => {
   let passwordHash: string;
   const users: TestUser[] = [];
   const bookings: TestBooking[] = [];
+  const notifications: TestNotification[] = [];
   const mockPrisma = {
     $connect: jest.fn(),
     $disconnect: jest.fn(),
@@ -55,6 +65,13 @@ describe('Bookings API (e2e)', () => {
       findMany: jest.fn(),
       findUnique: jest.fn(),
       update: jest.fn(),
+    },
+    notification_event: {
+      create: jest.fn(),
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
     },
   };
 
@@ -160,13 +177,9 @@ describe('Bookings API (e2e)', () => {
             ) {
               return false;
             }
-            if (
-              where.check_out_datetime?.gt &&
-              booking.check_out_datetime <= where.check_out_datetime.gt
-            ) {
-              return false;
-            }
-            return true;
+            return !(where.check_out_datetime?.gt &&
+              booking.check_out_datetime <= where.check_out_datetime.gt);
+
           }) ?? null
         );
       }
@@ -225,6 +238,26 @@ describe('Bookings API (e2e)', () => {
       }
     );
 
+    mockPrisma.notification_event.create.mockImplementation(
+      ({ data }: { data: any }) => {
+        const item: TestNotification = {
+          event_id: `N${String(notifications.length + 1).padStart(3, '0')}`,
+          created_at: new Date(),
+          ...data,
+        };
+        notifications.push(item);
+        return Promise.resolve(item);
+      }
+    );
+    mockPrisma.notification_event.findMany.mockImplementation(
+      ({ where }: { where?: any } = {}) =>
+        Promise.resolve(
+          where?.user_id ?
+            notifications.filter((n) => n.user_id === where.user_id)
+          : [...notifications]
+        )
+    );
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
@@ -256,6 +289,7 @@ describe('Bookings API (e2e)', () => {
 
   beforeEach(() => {
     bookings.length = 0;
+    notifications.length = 0;
     jest.clearAllMocks();
   });
 
@@ -301,6 +335,16 @@ describe('Bookings API (e2e)', () => {
     const bookingId = bookingRes.booking_id;
     expect(bookingRes.status).toBe('Pending');
 
+    // Verify notification event recorded for creation (FR-30)
+    expect(notifications).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          event_type: 'Created',
+          booking_id: bookingId,
+        }),
+      ])
+    );
+
     await request(app.getHttpServer())
       .post('/bookings')
       .set(headers)
@@ -337,6 +381,24 @@ describe('Bookings API (e2e)', () => {
       .set(headers)
       .send({ status: 'Cancelled' })
       .expect(200);
+
+    // Verify notification event recorded for cancellation (FR-31)
+    expect(notifications).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          event_type: 'Cancelled',
+          booking_id: bookingId,
+        }),
+      ])
+    );
+
+    // Verify frontend can retrieve recorded notifications via API (FR-30, FR-31)
+    const notifsResponse = await request(app.getHttpServer())
+      .get('/notifications')
+      .set(headers)
+      .expect(200);
+    expect(notifsResponse.body.length).toBeGreaterThanOrEqual(2);
+
     await request(app.getHttpServer())
       .patch(`/bookings/${bookingId}`)
       .set('Authorization', `Bearer ${adminToken}`)

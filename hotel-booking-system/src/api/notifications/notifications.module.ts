@@ -17,8 +17,8 @@ import { NotificationsController } from './notifications.controller';
 import { NotificationsService } from './notifications.service';
 
 /**
- * Records a notification event whenever a booking is created (POST /bookings) or
- * cancelled (DELETE /bookings/:id) successfully, so the bookings code stays untouched.
+ * Records a notification event whenever a booking is created (POST /bookings),
+ * updated to Cancelled (PATCH /bookings/:id), or deleted (DELETE /bookings/:id) successfully.
  */
 @Injectable()
 class BookingEventsInterceptor implements NestInterceptor {
@@ -37,32 +37,42 @@ class BookingEventsInterceptor implements NestInterceptor {
     const parts = path.split('/').filter(Boolean);
 
     const isCreate = req.method === 'POST' && path === '/bookings';
-    const isCancel =
+    const isDelete =
       req.method === 'DELETE' && parts.length === 2 && parts[0] === 'bookings';
+    const isPatch =
+      req.method === 'PATCH' && parts.length === 2 && parts[0] === 'bookings';
 
-    if (!isCreate && !isCancel) return next.handle();
+    if (!isCreate && !isDelete && !isPatch) return next.handle();
 
     return next.handle().pipe(
       mergeMap(async (data: any) => {
         const booking = data?.data ?? data; // works whether or not the response is already wrapped
         if (booking?.booking_id) {
-          try {
-            await this.notifications.record(
-              this.prisma,
-              isCreate ? 'Created' : 'Cancelled',
-              {
-                ...booking,
-                user_id:
-                  booking.user_id ??
-                  (isCreate ? req.user?.user_id : null) ??
-                  null,
-              },
-              isCreate // a cancelled booking is deleted, so the event can't link to it
-            );
-          } catch (e) {
-            this.logger.error(
-              `Could not record booking event: ${(e as Error).message}`
-            );
+          const isCancelled =
+            isDelete ||
+            (isPatch &&
+              (req.body?.status === 'Cancelled' ||
+                booking.status === 'Cancelled'));
+
+          if (isCreate || isCancelled) {
+            try {
+              await this.notifications.record(
+                this.prisma,
+                isCreate ? 'Created' : 'Cancelled',
+                {
+                  ...booking,
+                  user_id:
+                    booking.user_id ??
+                    (isCreate ? req.user?.user_id : null) ??
+                    null,
+                },
+                !isDelete
+              );
+            } catch (e) {
+              this.logger.error(
+                `Could not record booking event: ${(e as Error).message}`
+              );
+            }
           }
         }
         return data;

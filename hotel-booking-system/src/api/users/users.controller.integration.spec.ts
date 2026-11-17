@@ -30,6 +30,8 @@ describe('UsersController (Integration)', () => {
     create_at: new Date(),
   };
 
+  const { password, ...userWithoutPassword } = mockUser;
+
   beforeAll(async () => {
     prisma = {
       users: {
@@ -62,7 +64,9 @@ describe('UsersController (Integration)', () => {
       .overrideGuard(RolesGuard)
       .useValue({ canActivate: () => true })
       .overrideInterceptor(CacheInterceptor)
-      .useValue({ intercept: (_ctx: any, next: any) => next.handle() })
+      .useValue({
+        intercept: (_context: any, next: any) => next.handle(),
+      })
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -75,20 +79,14 @@ describe('UsersController (Integration)', () => {
     }
   });
 
-  afterEach(() => {
+  beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  describe('POST /users', () => {
+  describe('POST /users (register)', () => {
     it('should redirect to /auth/register (307)', async () => {
       const response = await request(app.getHttpServer())
         .post('/users')
-        .send({
-          name: 'Alice Smith',
-          email: 'alice@example.com',
-          password: 'password123',
-          role: user_type.Admin,
-        })
         .expect(307);
 
       expect(response.headers.location).toBe('/auth/register');
@@ -106,8 +104,8 @@ describe('UsersController (Integration)', () => {
   });
 
   describe('GET /users', () => {
-    it('should return list of users (200)', async () => {
-      prisma.users.findMany.mockResolvedValue([mockUser]);
+    it('should return all users (200)', async () => {
+      prisma.users.findMany.mockResolvedValue([userWithoutPassword]);
 
       const response = await request(app.getHttpServer())
         .get('/users')
@@ -115,17 +113,21 @@ describe('UsersController (Integration)', () => {
 
       expect(response.body).toEqual([
         {
-          ...mockUser,
+          ...userWithoutPassword,
           create_at: mockUser.create_at.toISOString(),
         },
       ]);
-      expect(prisma.users.findMany).toHaveBeenCalled();
+      expect(prisma.users.findMany).toHaveBeenCalledWith({
+        omit: {
+          password: true,
+        },
+      });
     });
   });
 
   describe('GET /users/admin', () => {
-    it('should return list of admin users (200)', async () => {
-      prisma.users.findMany.mockResolvedValue([mockUser]);
+    it('should return admin users (200)', async () => {
+      prisma.users.findMany.mockResolvedValue([userWithoutPassword]);
 
       const response = await request(app.getHttpServer())
         .get('/users/admin')
@@ -133,7 +135,7 @@ describe('UsersController (Integration)', () => {
 
       expect(response.body).toEqual([
         {
-          ...mockUser,
+          ...userWithoutPassword,
           create_at: mockUser.create_at.toISOString(),
         },
       ]);
@@ -154,33 +156,38 @@ describe('UsersController (Integration)', () => {
 
   describe('GET /users/profile', () => {
     it('should return current user profile (200)', async () => {
-      prisma.users.findUnique.mockResolvedValue(mockUser);
+      prisma.users.findUnique.mockResolvedValue(userWithoutPassword);
 
       const response = await request(app.getHttpServer())
         .get('/users/profile')
         .expect(200);
 
       expect(response.body).toEqual({
-        ...mockUser,
+        ...userWithoutPassword,
         create_at: mockUser.create_at.toISOString(),
       });
       expect(prisma.users.findUnique).toHaveBeenCalledWith({
         where: { user_id: 'U001' },
+        omit: { password: true },
       });
     });
   });
 
   describe('GET /users/:id', () => {
     it('should return user by id (200)', async () => {
-      prisma.users.findUnique.mockResolvedValue(mockUser);
+      prisma.users.findUnique.mockResolvedValue(userWithoutPassword);
 
       const response = await request(app.getHttpServer())
         .get('/users/U001')
         .expect(200);
 
       expect(response.body).toEqual({
-        ...mockUser,
+        ...userWithoutPassword,
         create_at: mockUser.create_at.toISOString(),
+      });
+      expect(prisma.users.findUnique).toHaveBeenCalledWith({
+        where: { user_id: 'U001' },
+        omit: { password: true },
       });
     });
 
@@ -204,14 +211,14 @@ describe('UsersController (Integration)', () => {
 
   describe('DELETE /users/:id', () => {
     it('should remove user and return deleted record (200)', async () => {
-      prisma.users.delete.mockResolvedValue(mockUser);
+      prisma.users.delete.mockResolvedValue(userWithoutPassword);
 
       const response = await request(app.getHttpServer())
         .delete('/users/U001')
         .expect(200);
 
       expect(response.body).toEqual({
-        ...mockUser,
+        ...userWithoutPassword,
         create_at: mockUser.create_at.toISOString(),
       });
       expect(prisma.users.delete).toHaveBeenCalledWith({
