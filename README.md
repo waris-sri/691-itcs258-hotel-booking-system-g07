@@ -45,156 +45,156 @@
 ## 1.2 System Architecture Diagram
 
 ```mermaid
----
-config:
-  flowchart:
-    htmlLabels: false
----
 flowchart TD
-    %% ------------------------------------------------------------------------
-    %% CLIENT & TESTING LAYER
-    %% ------------------------------------------------------------------------
-    subgraph ClientLayer ["1. Client & Testing Layer"]
-        ClientApplications["Client Applications<br/>(Web, Mobile, Postman, cURL)"]
-        SwaggerUI["Swagger UI / OpenAPI Documentation<br/>(/api-docs)"]
-        TestRunner["Testing Suite<br/>(Jest & Supertest - Unit, Integration, and E2E)"]
-    end
 
-    %% ------------------------------------------------------------------------
-    %% INFRASTRUCTURE & RUNTIME PLATFORM
-    %% ------------------------------------------------------------------------
-    subgraph InfrastructureLayer ["2. Containerization & Deployment Layer"]
-        RenderPlatform["Render Cloud Platform<br/>(Production Web Service)"]
-        DockerCompose["Docker & Docker Compose<br/>(Application Port: 8080 to 3000 | Redis Port: 6379)"]
-        GitHubActions["GitHub Actions CI/CD Pipeline<br/>(Build, Test, and Prisma Generate)"]
-    end
+subgraph group_clientlayer["Clients and testing"]
+  node_clients(("API clients<br/>Web, Mobile, Postman, cURL"))
+  node_swagger["Swagger UI / OpenAPI<br/>/api-docs"]
+  node_tests["Test suite<br/>Jest + Supertest: unit, integration, E2E"]
+end
 
-    %% ------------------------------------------------------------------------
-    %% NESTJS APPLICATION CORE
-    %% ------------------------------------------------------------------------
-    subgraph ApplicationLayer ["3. NestJS Application Layer (TypeScript)"]
-        
-        subgraph Pipeline ["Global Middleware & Inbound Pipeline"]
-            AllExceptionsFilter["AllExceptionsFilter<br/>(Global Exception Handling)"]
-            ValidationPipe["ValidationPipe<br/>(class-validator & class-transformer)"]
-            ThrottlerGuard["ThrottlerGuard<br/>(Global Rate Limiting: 100 requests / 15 minutes)"]
-        end
+subgraph group_infra["Containerization and deployment"]
+  node_render["Render<br/>production web service"]
+  node_compose["Docker Compose<br/>app 8080 to 3000, Redis 6379"]
+  node_github["GitHub Actions CI/CD<br/>build, test, prisma generate"]
+end
 
-        subgraph SecurityLayer ["Authentication & Authorization"]
-            JwtAuthGuardAndRolesGuard["JwtAuthGuard & RolesGuard<br/>(Admin and Regular Roles Enforced)"]
-            PassportJwtStrategy["Passport JWT Strategy<br/>(JWT Secret Verification & bcrypt)"]
-        end
+subgraph group_entry["HTTP entrypoints"]
+  node_app["NestJS app<br/>[app.module.ts]"]
+  node_health["Health endpoint<br/>/health<br/>[app.controller.ts]"]
+end
 
-        subgraph Controllers ["API Controllers (HTTP Request Handling)"]
-            AuthController["AuthController<br/>(/auth/register, /auth/login, /auth/update/:id)"]
-            UsersController["UsersController<br/>(/users)"]
-            RoomsController["RoomsController<br/>(/rooms, search, active, deactivate, activate)"]
-            BookingsController["BookingsController<br/>(/bookings)"]
-            NotificationsController["NotificationsController<br/>(/notifications)"]
-            AppController["AppController<br/>(/health check)"]
-        end
+subgraph group_runtime["Application runtime (global pipeline)"]
+  node_throttler["Throttler guard<br/>100 requests / 15 min"]
+  node_errors["Exception filter<br/>[all-exceptions.filter.ts]"]
+  node_validation["Validation pipe<br/>class-validator + class-transformer"]
+end
 
-        subgraph Services ["Service Layer (Business Logic)"]
-            AuthService["AuthService"]
-            UsersService["UsersService"]
-            RoomsService["RoomsService"]
-            BookingsService["BookingsService"]
-            NotificationsService["NotificationsService"]
-        end
+subgraph group_identity["Authentication and Authorization"]
+  node_authapi["Auth API<br/>/auth/register, /auth/login, /auth/update/:id<br/>[auth.controller.ts]"]
+  node_authlogic["Auth service<br/>[auth.service.ts]"]
+  node_jwtguard["JWT guard<br/>[jwt.auth.guard.ts]"]
+  node_passport["Passport JWT strategy<br/>secret check + bcrypt<br/>[jwt.strategy.ts]"]
+  node_rolesguard["Role guard<br/>Admin / Regular<br/>[roles.guard.ts]"]
+  node_usersapi["Users API<br/>/users"]
+  node_userslogic["User service<br/>[users.service.ts]"]
+end
 
-        subgraph DataAccessLayer ["Data Access & ORM"]
-            PrismaService["PrismaService<br/>(@prisma/client & @prisma/adapter-pg)"]
-        end
-    end
+subgraph group_domain["Hotel operations"]
+  node_roomsapi["Rooms API<br/>/rooms, search, active, activate, deactivate"]
+  node_roomslogic["Room service<br/>[rooms.service.ts]"]
+  node_bookingsapi["Bookings API<br/>/bookings"]
+  node_bookingslogic["Booking service"]
+  node_notificationsapi["Notifications API<br/>/notifications"]
+  node_notificationslogic["Notification service"]
+end
 
-    %% ------------------------------------------------------------------------
-    %% CACHING LAYER
-    %% ------------------------------------------------------------------------
-    subgraph CachingLayer ["4. Caching & Memory Layer"]
-        RedisServer[("Redis Server<br/>(hotel-redis:6379)")]
-        CacheManager["CacheManager<br/>(CacheModule with cache-manager-redis-yet)"]
-        MemoryFallback["MemoryFallback<br/>(In-Memory Cache Fallback when Redis is unavailable)"]
-    end
+subgraph group_persistence["Persistence and cache"]
+  node_prisma["Prisma service<br/>@prisma/client + adapter-pg<br/>[prisma.service.ts]"]
+  node_pooler["Supabase PgBouncer pooler<br/>port 6543 / DATABASE_URL"]
+  node_direct["Direct connection<br/>port 5432 / DIRECT_URL"]
+  node_postgres[("PostgreSQL<br/>Supabase")]
+  node_cachemanager["Cache manager<br/>cache-manager-redis-yet"]
+  node_redis[("Redis cache<br/>hotel-redis:6379")]
+  node_memory[("Memory fallback<br/>used when Redis is down")]
+end
 
-    %% ------------------------------------------------------------------------
-    %% DATABASE & PERSISTENCE LAYER
-    %% ------------------------------------------------------------------------
-    subgraph DatabaseLayer ["5. Supabase (PostgreSQL) Database Layer"]
-        SupabasePgBouncerPooler["Supabase PgBouncer Connection Pooler<br/>(Port 6543 / DATABASE_URL)"]
-        DirectPostgreSqlConnection["Direct PostgreSQL Connection<br/>(Port 5432 / DIRECT_URL)"]
+subgraph group_tables["Tables (schema.prisma)"]
+  node_t_users[("users<br/>user_id PK, email unique<br/>password bcrypt, role")]
+  node_t_room[("room<br/>room_id PK, capacity<br/>price_per_night, is_active")]
+  node_t_booking[("booking<br/>booking_id PK, check-in/out<br/>status")]
+  node_t_notif[("notification_event<br/>event_id PK, event_type<br/>booking_id FK, user_id FK")]
+end
 
-        subgraph DatabaseTables ["PostgreSQL Tables (schema.prisma)"]
-            TableUsers[("<strong>users</strong><br/>• user_id (PK)<br/>• email (Unique)<br/>• password (bcrypt)<br/>• role (Admin / Regular)")]
-            TableRooms[("<strong>room</strong><br/>• room_id (PK)<br/>• capacity, price_per_night<br/>• is_active")]
-            TableBookings[("<strong>booking</strong><br/>• booking_id (PK)<br/>• check_in_datetime, check_out_datetime<br/>• status (Pending / Approved / Cancelled / Paid)")]
-            TableNotificationEvents[("<strong>notification_event</strong><br/>• event_id (PK)<br/>• event_type (Created / Cancelled / Status_Changed)<br/>• booking_id (FK), user_id (FK)")]
-        end
-    end
+node_clients -->|"sends HTTP"| node_app
+node_swagger -->|"explores API"| node_app
+node_tests -->|"automated HTTP tests"| node_app
 
-    %% ------------------------------------------------------------------------
-    %% INBOUND FLOW
-    %% ------------------------------------------------------------------------
-    ClientApplications -->|HTTP Requests| ThrottlerGuard
-    SwaggerUI -->|API Exploratory Requests| ThrottlerGuard
-    TestRunner -->|Automated E2E HTTP Testing| ThrottlerGuard
+node_github -.->|"CI/CD"| node_render
+node_render -.->|"hosts"| node_app
+node_compose -.->|"orchestrates"| node_app
+node_compose -.->|"orchestrates"| node_redis
 
-    %% Pipeline Execution
-    ThrottlerGuard --> AllExceptionsFilter
-    AllExceptionsFilter --> ValidationPipe
-    ValidationPipe --> JwtAuthGuardAndRolesGuard
-    JwtAuthGuardAndRolesGuard -.->|Validate Claims & Secret| PassportJwtStrategy
+node_app -->|"registers module"| node_authapi
+node_app -->|"registers module"| node_usersapi
+node_app -->|"registers module"| node_roomsapi
+node_app -->|"registers module"| node_bookingsapi
+node_app -->|"registers module"| node_notificationsapi
+node_app -->|"registers controller"| node_health
+node_app -->|"installs guard"| node_throttler
+node_app -->|"installs filter"| node_errors
+node_app -->|"installs pipe"| node_validation
 
-    %% Routing to Controllers
-    JwtAuthGuardAndRolesGuard --> AuthController
-    JwtAuthGuardAndRolesGuard --> UsersController
-    JwtAuthGuardAndRolesGuard --> RoomsController
-    JwtAuthGuardAndRolesGuard --> BookingsController
-    JwtAuthGuardAndRolesGuard --> NotificationsController
-    Pipeline --> AppController
+node_throttler --> node_errors
+node_errors --> node_validation
+node_validation --> node_jwtguard
+node_jwtguard -.->|"validates token"| node_passport
+node_jwtguard -->|"then checks role"| node_rolesguard
+node_jwtguard -->|"protects"| node_usersapi & node_roomsapi & node_bookingsapi & node_notificationsapi
+node_rolesguard -->|"enforces roles"| node_usersapi & node_roomsapi & node_bookingsapi & node_notificationsapi
+node_jwtguard -->|"loads identity"| node_userslogic
 
-    %% Controllers to Services
-    AuthController --> AuthService
-    UsersController --> UsersService
-    RoomsController --> RoomsService
-    BookingsController --> BookingsService
-    NotificationsController --> NotificationsService
+node_health -->|"checks connection"| node_prisma
+node_authapi -->|"delegates to"| node_authlogic
+node_authlogic -->|"reads and writes"| node_prisma
+node_usersapi -->|"delegates to"| node_userslogic
+node_userslogic -->|"reads and writes"| node_prisma
+node_roomsapi -->|"delegates to"| node_roomslogic
+node_roomslogic -->|"queries"| node_prisma
+node_bookingsapi -->|"delegates to"| node_bookingslogic
+node_bookingslogic -->|"queries"| node_prisma
+node_notificationsapi -->|"delegates to"| node_notificationslogic
+node_notificationslogic -->|"queries"| node_prisma
 
-    %% Caching Interactions
-    RoomsController -.->|CacheInterceptor| CacheManager
-    CacheManager -->|Store and Retrieve Cache Entries| RedisServer
-    CacheManager -.->|Graceful Fallback| MemoryFallback
+node_app -->|"imports module"| node_prisma
+node_prisma -->|"pooled queries"| node_pooler
+node_prisma -.->|"migrations"| node_direct
+node_pooler --> node_postgres
+node_direct -.-> node_postgres
+node_postgres -->|"stores"| node_t_users & node_t_room & node_t_booking & node_t_notif
 
-    %% Services to Data Access
-    AuthService --> PrismaService
-    UsersService --> PrismaService
-    RoomsService --> PrismaService
-    BookingsService --> PrismaService
-    NotificationsService --> PrismaService
+node_app -->|"configures cache"| node_cachemanager
+node_roomsapi -.->|"CacheInterceptor"| node_cachemanager
+node_cachemanager -->|"stores entries"| node_redis
+node_cachemanager -.->|"fallback cache"| node_memory
 
-    %% Data Access to Supabase PostgreSQL
-    PrismaService -->|Pooled Queries via PgBouncer| SupabasePgBouncerPooler
-    PrismaService -.->|Direct TCP Connection for Migrations| DirectPostgreSqlConnection
+click node_app "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/app.module.ts"
+click node_health "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/app.controller.ts"
+click node_authapi "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/auth/auth.controller.ts"
+click node_authlogic "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/auth/auth.service.ts"
+click node_jwtguard "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/auth/guards/jwt.auth.guard.ts"
+click node_passport "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/auth/strategies/jwt.strategy.ts"
+click node_rolesguard "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/auth/guards/roles.guard.ts"
+click node_usersapi "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/users/users.controller.ts"
+click node_userslogic "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/users/users.service.ts"
+click node_roomsapi "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/rooms/rooms.controller.ts"
+click node_roomslogic "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/rooms/rooms.service.ts"
+click node_bookingsapi "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/bookings/bookings.controller.ts"
+click node_bookingslogic "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/bookings/bookings.service.ts"
+click node_notificationsapi "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/notifications/notifications.controller.ts"
+click node_notificationslogic "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/api/notifications/notifications.service.ts"
+click node_errors "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/common/filters/all-exceptions.filter.ts"
+click node_prisma "https://github.com/waris-sri/691-itcs258-691-itcs258-project-group-2/blob/main/hotel-booking-system/src/prisma/prisma.service.ts"
 
-    %% Supabase internal table mappings
-    SupabasePgBouncerPooler --> TableUsers
-    SupabasePgBouncerPooler --> TableRooms
-    SupabasePgBouncerPooler --> TableBookings
-    SupabasePgBouncerPooler --> TableNotificationEvents
+classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
+classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
+classDef toneAmber fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
+classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
+classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
+classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
+classDef toneTeal fill:#ccfbf1,stroke:#0f766e,stroke-width:1.5px,color:#134e4a
+class node_app,node_health,node_clients,node_swagger,node_tests toneBlue
+class node_roomsapi,node_roomslogic,node_bookingsapi,node_bookingslogic,node_notificationsapi,node_notificationslogic toneAmber
+class node_authapi,node_authlogic,node_jwtguard,node_passport,node_rolesguard,node_usersapi,node_userslogic toneMint
+class node_errors,node_throttler,node_validation toneRose
+class node_prisma,node_pooler,node_direct,node_postgres,node_cachemanager,node_redis,node_memory,node_t_users,node_t_room,node_t_booking,node_t_notif toneIndigo
+class node_render,node_compose,node_github toneTeal
 
-    %% Infrastructure orchestration
-    GitHubActions -.->|Continuous Integration & Deployment| RenderPlatform
-    DockerCompose -.->|Orchestrates Container Lifecycle| ApplicationLayer
-    DockerCompose -.->|Orchestrates Container Lifecycle| RedisServer
-    RenderPlatform -.->|Hosts Containerized Web Application| ApplicationLayer
 ```
 
-# 2. Environment Setup Instructions
+# 2. How to Run in Development
 
-...
-
-# 3. How to Run in Development
-
-## 3.1 With Docker
+## 2.1 With Docker
 
 ### Run the following command to start Redis server in Docker
 ```bash
@@ -229,7 +229,7 @@ curl.exe --% -L -X POST http://localhost:8080/users/login -H "Content-Type: appl
 curl -L -X POST http://localhost:8080/users/login -H "Content-Type: application/json" -d "{\"email\": \"admin1@mail.com\", \"password\": \"pass123\"}"
 ```
 
-## 3.2 Without Docker (Local)
+## 2.2 Without Docker (Local)
 
 > [!NOTE]
 > This will run the system without Redis and falls back to using in-memory cache instead, since Redis is usually run in a Docker container.
@@ -238,27 +238,27 @@ curl -L -X POST http://localhost:8080/users/login -H "Content-Type: application/
 * Run `npm i` to install potential missing dependencies.
 * Run `npm run start`.
 
-# 4. API Usage Examples and Documentation
+# 3. API Usage Examples and Documentation
 
-## 4.1 If you ran with Docker
+## 3.1 If you ran with Docker
 
 * If haven't already, perform the steps in Section 3.1 to run the project with Docker.
 * When the build is done and up running, go to `http://localhost:8080/api-docs/` in your browser.
 
-## 4.2 If you ran without Docker (locally)
+## 3.2 If you ran without Docker (locally)
 
 * `cd` to `hotel-booking-system/`.
 * Run `npm i` to install potential missing dependencies.
 * Run `npm run start`.
 * In your browser, go to `http://localhost:3000/api-docs/`.
 
-# 5. API Testing Document
+# 4. API Testing Document
 
 * `cd` to `hotel-booking-system/`.
 * To run unit and integration tests, run `npm run test`.
 * * To run end-to-end (E2E) tests, run `npm run test:e2e`.
 
-# 6. System Architecture and Deployment
+# 5. System Architecture and Deployment
 
 > [!NOTE]
 > Optional fields are marked with `?`.
@@ -309,6 +309,6 @@ curl -L -X POST http://localhost:8080/users/login -H "Content-Type: application/
 | `role`      |              | `user_type?`      | `Admin`, `Regular`                                 |
 | `create_at` |              | `Timestamptz(6)?` | **System-generated** (default `now()`)             |
 
-## 6.1 ERD
+## 5.1 ERD
 
 <img width="70%" height="auto" alt="ERD" src="https://github.com/user-attachments/assets/0f40000f-547b-4009-9319-44a5983385f7" />
