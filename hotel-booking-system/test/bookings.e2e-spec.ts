@@ -177,9 +177,10 @@ describe('Bookings API (e2e)', () => {
             ) {
               return false;
             }
-            return !(where.check_out_datetime?.gt &&
-              booking.check_out_datetime <= where.check_out_datetime.gt);
-
+            return !(
+              where.check_out_datetime?.gt &&
+              booking.check_out_datetime <= where.check_out_datetime.gt
+            );
           }) ?? null
         );
       }

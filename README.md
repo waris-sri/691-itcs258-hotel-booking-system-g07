@@ -1,37 +1,39 @@
 > [!NOTE]
-> The system is deployed on Render at https://six91-itcs258-691-itcs258-project-group-2.onrender.com/.
+> The system is deployed on Render at <https://six91-itcs258-691-itcs258-project-group-2.onrender.com/>.
 
 # 0. Sample Data for Quick Testing
+
 ```json
 {
-    // ===== Admin One (U001) Register and Login =====
-    // "name": "Admin One",
-    "email": "admin1@mail.com", // for login
-    "password": "pass123" // for login
-    // "role": "Admin"
+  // ===== Admin One (U001) Register and Login =====
+  // "name": "Admin One",
+  "email": "admin1@mail.com", // for login
+  "password": "pass123" // for login
+  // "role": "Admin"
 
-    // ===== Regular (user) (U029) Register and Login =====
-    // "name": "User 29",
-    // "email": "user29@mail.com", // for login
-    // "password": "pass123" // for login
-    // "role": "Regular"
+  // ===== Regular (user) (U029) Register and Login =====
+  // "name": "User 29",
+  // "email": "user29@mail.com", // for login
+  // "password": "pass123" // for login
+  // "role": "Regular"
 
-    // ===== Create Booking =====
-    // "room_id": "R049",
-    // "check_in_datetime": "2026-12-13T13:13:13+00:00",
-    // "check_out_datetime": "2026-12-14T14:14:14+00:00"
-    // "status": "Cancelled" // only for users to cancel a booking
-    
-    // ===== Update Booking for Admin =====
-    // "check_in_datetime": "2026-03-03T03:03:03+00:00",
-    // "check_out_datetime": "2026-09-09T09:09:09+00:00",
-    // "status": "Paid"
+  // ===== Create Booking =====
+  // "room_id": "R049",
+  // "check_in_datetime": "2026-12-13T13:13:13+00:00",
+  // "check_out_datetime": "2026-12-14T14:14:14+00:00"
+  // "status": "Cancelled" // only for users to cancel a booking
+
+  // ===== Update Booking for Admin =====
+  // "check_in_datetime": "2026-03-03T03:03:03+00:00",
+  // "check_out_datetime": "2026-09-09T09:09:09+00:00",
+  // "status": "Paid"
 }
 ```
 
 # 1. Project Overview and Architecture
 
 ## 1.1 Technical Stack
+
 - **Programming Language:** TypeScript
 - **Backend Framework:** NestJS
 - **Database:** Supabase (PostgreSQL) with Prisma ORM
@@ -179,7 +181,9 @@ class node_render,node_compose,node_github toneTeal
 # 2. How to Run in Development
 
 > [!NOTE]
+>
 > ### Setting Up Environment
+>
 > 1. Open PowerShell if you're on Windows, otherwise Terminal for macOS/Linux.
 > 2. `cd` to `hotel-booking-system/`.
 > 3. Run `cp .env.example .env`.
@@ -187,12 +191,14 @@ class node_render,node_compose,node_github toneTeal
 ## 2.1 With Docker
 
 ### Run the following command to start Redis server in Docker
+
 ```bash
 docker network create hotel-net
 docker run -d --name hotel-redis --network hotel-net -p 127.0.0.1:6379:6379 redis:alpine
 ```
 
 ### Then, run the following command to start the project's server in Docker
+
 ```bash
 # Change the current directory to `hotel-booking-system/` first.
 docker build -t project-hotel_booking .
@@ -200,16 +206,20 @@ docker run -d --name hotel-api --network hotel-net -p 127.0.0.1:8080:3000 --env-
 ```
 
 ### Example commands to log in
+
 > [!NOTE]
+>
 > - `-L`: follows HTTP redirection
 > - `-X`: specifies HTTP method
 
 **For Windows:**
+
 ```bash
 curl.exe --% -L -X POST http://localhost:8080/users/login -H "Content-Type: application/json" -d "{\"email\": \"admin1@mail.com\", \"password\": \"pass123\"}"
 ```
 
 **For macOS/Linux:**
+
 ```bash
 curl -L -X POST http://localhost:8080/users/login -H "Content-Type: application/json" -d "{\"email\": \"admin1@mail.com\", \"password\": \"pass123\"}"
 ```
@@ -219,20 +229,34 @@ curl -L -X POST http://localhost:8080/users/login -H "Content-Type: application/
 > [!NOTE]
 > This will run the system without Redis and falls back to using in-memory cache instead, since Redis is usually run in a Docker container.
 
-* `cd` to `hotel-booking-system/`.
-* Run `npm i` to install potential missing dependencies.
-* Install PostgreSQL 17.12 and run it (may need `sudo`).
-* Run `npx prisma db push`.
-* Run `npm run start`.
+- `cd` to `hotel-booking-system/`.
+- Run `npm i` to install potential missing dependencies.
+- Install PostgreSQL 17.12 and run it (may need `sudo`).
+  - You may need to export an environment variable to use the `psql` command:
+    - Windows: ``
+    - macOS (Apple Silicon): `echo 'export PATH="/opt/homebrew/opt/postgresql@17/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc`
+    - macOS (Intel Macs): `echo 'export PATH="/usr/local/opt/postgresql@17/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc`
+    - Linux (Ubuntu/Debian/RHEL): `echo 'export PATH="/usr/lib/postgresql/17/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc`
+    - Verify by running this command: `which psql && psql --version`. The output should look similar to this.
+
+      ```bash
+      /opt/homebrew/bin/psql
+      psql (PostgreSQL) 17.12 (Homebrew)
+      ```
+
+- Run `npx prisma db push`.
+- Run `npm run start`.
 
 # 3. API Usage Examples and Documentation
 
 ## 3.1 Swagger Interactive Documentation
-* **Local (Docker):** `http://localhost:8080/api-docs/`
-* **Local (Standard):** `http://localhost:3000/api-docs/`
-* **Production Deployed:** `https://six91-itcs258-691-itcs258-project-group-2.onrender.com/api-docs/`
+
+- **Local (Docker):** `http://localhost:8080/api-docs/`
+- **Local (Standard):** `http://localhost:3000/api-docs/`
+- **Production Deployed:** `https://six91-itcs258-691-itcs258-project-group-2.onrender.com/api-docs/`
 
 Swagger UI provides full interactive documentation including request/response schemas, bearer token authorization (`Authorize` button), and sample requests for:
+
 - **Auth:** `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/update/:id`
 - **Users:** `/users`, `/users/login`, `/users/logout`, `/users/profile`, `/users/:id`, `/users/admin`
 - **Rooms:** `/rooms`, `/rooms/search`, `/rooms/active`, `/rooms/:id`, `/rooms/activate/:id`, `/rooms/deactivate/:id`
@@ -243,23 +267,25 @@ Swagger UI provides full interactive documentation including request/response sc
 # 4. Performance, Caching & Rate Limiting Strategy (Task 4)
 
 ### 4.1 Caching Strategy
-* **Where caching is applied:**
+
+- **Where caching is applied:**
   - **Room Catalog (`GET /rooms`, `GET /rooms/search`):** Frequently queried by guests and customers to view and filter hotel rooms.
   - **Administrative Listings (`GET /users`, `GET /users/admin`, `GET /bookings`):** Aggregation endpoints accessed periodically by staff to review system entities.
-* **Why caching is applied to these endpoints:**
+- **Why caching is applied to these endpoints:**
   - Room listing and searching are read-heavy operations where room availability and catalog details do not fluctuate every millisecond. Caching eliminates repetitive database round-trips to PostgreSQL, lowering response latency under high traffic.
   - User-specific profile endpoints (`GET /users/profile`) and booking creation/mutations strictly bypass caching to guarantee data confidentiality and zero stale state across different user sessions.
-* **Resilience & Storage:**
+- **Resilience & Storage:**
   - Managed via `@nestjs/cache-manager` and `cache-manager-redis-yet`.
   - Connects to Redis at `hotel-redis:6379` (Docker) or `localhost:6379`.
   - Automatically falls back to high-performance in-memory caching when Redis is unavailable, ensuring zero downtime.
 
 ### 4.2 Rate Limiting Strategy
-* **Global Rate Limiter:**
+
+- **Global Rate Limiter:**
   - Configured in `AppModule` using `@nestjs/throttler` with a baseline limit of **100 requests per 15 minutes** per IP address.
-* **Controller-Level Overrides:**
+- **Controller-Level Overrides:**
   - `UsersController`, `RoomsController`, and `BookingsController` feature scoped limits of **200 requests per 10 minutes** to accommodate active browsing sessions.
-* **System Stability Benefits:**
+- **System Stability Benefits:**
   - Guards authentication endpoints (`/auth/login`, `/auth/register`) against brute-force password guessing attacks and credential stuffing.
   - Protects booking creation (`POST /bookings`) from automated bot scraping and denial-of-service attempts.
 
@@ -268,13 +294,15 @@ Swagger UI provides full interactive documentation including request/response sc
 The project incorporates comprehensive automated testing across all three tiers: Unit, Integration, and End-to-End (E2E), verified by Jest and Supertest.
 
 ### 5.1 Test Suites Overview
-| Test Level | Scope & Description | Test Command | Result |
-|---|---|---|:---:|
-| **Unit Tests** | Tests core business logic in isolation: date validation, interval overlap & double booking prevention, password hashing, exception handling, and role authorization guards. | `npm test` | **PASS (16 suites, 174 tests)** |
-| **Integration Tests** | Tests HTTP controllers with simulated database calls via mocked Prisma clients to verify status codes, DTO validation pipes, error filters, and responses across Auth, Users, Rooms, and Bookings. | `npm test` | **PASS** |
-| **End-to-End (E2E)** | Simulates realistic user journeys via Supertest: user signup → login → catalog search → booking creation → booking status updates & cancellations → admin operations. | `npm run test:e2e` | **PASS (5 suites, 35 tests)** |
+
+| Test Level            | Scope & Description                                                                                                                                                                                | Test Command       |             Result              |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | :-----------------------------: |
+| **Unit Tests**        | Tests core business logic in isolation: date validation, interval overlap & double booking prevention, password hashing, exception handling, and role authorization guards.                        | `npm test`         | **PASS (16 suites, 174 tests)** |
+| **Integration Tests** | Tests HTTP controllers with simulated database calls via mocked Prisma clients to verify status codes, DTO validation pipes, error filters, and responses across Auth, Users, Rooms, and Bookings. | `npm test`         |            **PASS**             |
+| **End-to-End (E2E)**  | Simulates realistic user journeys via Supertest: user signup → login → catalog search → booking creation → booking status updates & cancellations → admin operations.                              | `npm run test:e2e` |  **PASS (5 suites, 35 tests)**  |
 
 ### 5.2 How to Run Tests
+
 ```bash
 cd hotel-booking-system
 
@@ -295,61 +323,50 @@ npm run test:cov
 
 ### Table: `booking`
 
-| Field                | Required (Y) | Type             | Notes                                                                     |
-|----------------------|--------------|------------------|---------------------------------------------------------------------------|
-| `booking_id`         | Y            | `VarChar(25)`    | _(PK)_ **System-generated** (`B001`, `B002`, ...)                         |
-| `check_in_datetime`  | Y            | `Timestamptz(6)` | Check-in time <br> Format: 2026-09-03 11:00:00+00                         |
-| `check_out_datetime` | Y            | `Timestamptz(6)` | Check-out time <br> Format: 2026-09-03 11:00:00+00                        |
-| `status`             |              | `room_status?`   | `Pending`, `Approved`, `Cancelled`, `Paid` <br> Default: `Pending`        |
-| `created_at`         |              | `Timestamptz(6)?`| **System-generated** (default `now()`)                                    |
-| `user_id`            |              | `VarChar(25)?`   | _(FK)_ → `users.user_id`                                                  |
-| `room_id`            |              | `VarChar(25)?`   | _(FK)_ → `room.room_id`                                                   |
+| Field                | Required (Y) | Type              | Notes                                                              |
+| -------------------- | ------------ | ----------------- | ------------------------------------------------------------------ |
+| `booking_id`         | Y            | `VarChar(25)`     | _(PK)_ **System-generated** (`B001`, `B002`, ...)                  |
+| `check_in_datetime`  | Y            | `Timestamptz(6)`  | Check-in time <br> Format: 2026-09-03 11:00:00+00                  |
+| `check_out_datetime` | Y            | `Timestamptz(6)`  | Check-out time <br> Format: 2026-09-03 11:00:00+00                 |
+| `status`             |              | `room_status?`    | `Pending`, `Approved`, `Cancelled`, `Paid` <br> Default: `Pending` |
+| `created_at`         |              | `Timestamptz(6)?` | **System-generated** (default `now()`)                             |
+| `user_id`            |              | `VarChar(25)?`    | _(FK)_ → `users.user_id`                                           |
+| `room_id`            |              | `VarChar(25)?`    | _(FK)_ → `room.room_id`                                            |
 
 ### Table: `notification_event`
 
-| Field        | Required (Y) | Type                      | Notes                                              |
-|--------------|--------------|---------------------------|----------------------------------------------------|
-| `event_id`   | Y            | `VarChar(25)`             | _(PK)_ **System-generated** (`N001`, `N002`, ...)  |
-| `event_type` | Y            | `notification_event_type` | `Created`, `Cancelled`, `Status_Changed`           |
-| `message`    | Y            | `VarChar(255)`            | Notification message                               |
-| `created_at` |              | `Timestamptz(6)?`         | **System-generated** (default `now()`)             |
-| `booking_id` |              | `VarChar(25)?`            | _(FK)_ → `booking.booking_id`                      |
-| `user_id`    |              | `VarChar(25)?`            | _(FK)_ → `users.user_id`                           |
+| Field        | Required (Y) | Type                      | Notes                                             |
+| ------------ | ------------ | ------------------------- | ------------------------------------------------- |
+| `event_id`   | Y            | `VarChar(25)`             | _(PK)_ **System-generated** (`N001`, `N002`, ...) |
+| `event_type` | Y            | `notification_event_type` | `Created`, `Cancelled`, `Status_Changed`          |
+| `message`    | Y            | `VarChar(255)`            | Notification message                              |
+| `created_at` |              | `Timestamptz(6)?`         | **System-generated** (default `now()`)            |
+| `booking_id` |              | `VarChar(25)?`            | _(FK)_ → `booking.booking_id`                     |
+| `user_id`    |              | `VarChar(25)?`            | _(FK)_ → `users.user_id`                          |
 
 ### Table: `room`
 
-| Field             | Required (Y) | Type            | Notes                                              |
-|-------------------|--------------|-----------------|----------------------------------------------------|
-| `room_id`         | Y            | `VarChar(25)`   | _(PK)_ **System-generated** (`R001`, `R002`, ...)  |
-| `name`            |              | `VarChar(255)?` | Room name                                          |
-| `capacity`        | Y            | `Int`           | Maximum number of guests                           |
-| `price_per_night` | Y            | `Int`           | Room price per night                               |
-| `description`     |              | `VarChar(255)?` | Optional room description                          |
-| `image_url`       |              | `VarChar(255)?` | Optional image URL                                 |
-| `is_active`       |              | `Boolean?`      | Default: `true`                                    |
+| Field             | Required (Y) | Type            | Notes                                             |
+| ----------------- | ------------ | --------------- | ------------------------------------------------- |
+| `room_id`         | Y            | `VarChar(25)`   | _(PK)_ **System-generated** (`R001`, `R002`, ...) |
+| `name`            |              | `VarChar(255)?` | Room name                                         |
+| `capacity`        | Y            | `Int`           | Maximum number of guests                          |
+| `price_per_night` | Y            | `Int`           | Room price per night                              |
+| `description`     |              | `VarChar(255)?` | Optional room description                         |
+| `image_url`       |              | `VarChar(255)?` | Optional image URL                                |
+| `is_active`       |              | `Boolean?`      | Default: `true`                                   |
 
 ### Table: `users`
 
-| Field       | Required (Y) | Type              | Notes                                              |
-|-------------|--------------|-------------------|----------------------------------------------------|
-| `user_id`   | Y            | `VarChar(25)`     | _(PK)_ **System-generated** (`U001`, `U002`, ...)  |
-| `name`      | Y            | `VarChar(50)`     | Name Surname                                       |
-| `email`     | Y            | `VarChar(50)`     | Email (unique)                                  |
+| Field       | Required (Y) | Type              | Notes                                             |
+| ----------- | ------------ | ----------------- | ------------------------------------------------- |
+| `user_id`   | Y            | `VarChar(25)`     | _(PK)_ **System-generated** (`U001`, `U002`, ...) |
+| `name`      | Y            | `VarChar(50)`     | Name Surname                                      |
+| `email`     | Y            | `VarChar(50)`     | Email (unique)                                    |
 | `password`  | Y            | `VarChar(255)`    | Password (bcrypt hashed, never returned in API)   |
-| `role`      |              | `user_type?`      | `Admin`, `Regular`                                 |
-| `create_at` |              | `Timestamptz(6)?` | **System-generated** (default `now()`)             |
+| `role`      |              | `user_type?`      | `Admin`, `Regular`                                |
+| `create_at` |              | `Timestamptz(6)?` | **System-generated** (default `now()`)            |
 
 ## 6.1 ERD
 
 <img width="70%" height="auto" alt="ERD" src="https://github.com/user-attachments/assets/0f40000f-547b-4009-9319-44a5983385f7" />
-
-# 7. Limitations and Known Issues
-
-1. **Token Invalidation on Logout:**
-   - The current `/auth/logout` endpoint operates statelessly by instructing clients to delete their stored token. In a distributed multi-node production deployment, a distributed Redis-based token blacklist or short-lived access tokens with refresh token rotation is recommended to actively invalidate tokens before their 1-hour expiration.
-2. **File Storage vs. URL References:**
-   - Room image handling currently stores URL references (`image_url`) rather than handling multipart file uploads directly to Amazon S3 or Google Cloud Storage.
-3. **Database Concurrency & Race Conditions:**
-   - Room booking conflict prevention checks date overlaps via indexed queries prior to insertion. Under extreme concurrent reservation attempts for the exact same room and identical millisecond, database serializable transaction isolation or Redis distributed locking (`Redlock`) would provide additional race-condition guarantees.
-4. **Third-Party Cold Starts:**
-   - When hosted on Render's free tier, the web service may spin down after 15 minutes of inactivity, resulting in a cold start delay of 30–50 seconds on the initial request.
