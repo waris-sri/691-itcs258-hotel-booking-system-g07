@@ -233,7 +233,7 @@ curl -L -X POST http://localhost:8080/users/login -H "Content-Type: application/
 - Run `npm i` to install potential missing dependencies.
 - Install PostgreSQL 17.12 and run it (may need `sudo`).
   - You may need to export an environment variable to use the `psql` command:
-    - Windows: ``
+    - Windows: Go to `Edit the system environments variables` → `Environment Variable...` → In User Variable section, find and select `Path` variable then click `Edit...` → `New` → Fill: `C:\Program Files\PostgreSQL\17\bin` or your custom path to `bin` folder.
     - macOS (Apple Silicon): `echo 'export PATH="/opt/homebrew/opt/postgresql@17/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc`
     - macOS (Intel Macs): `echo 'export PATH="/usr/local/opt/postgresql@17/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc`
     - Linux (Ubuntu/Debian/RHEL): `echo 'export PATH="/usr/lib/postgresql/17/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc`
@@ -243,7 +243,12 @@ curl -L -X POST http://localhost:8080/users/login -H "Content-Type: application/
       /opt/homebrew/bin/psql
       psql (PostgreSQL) 17.12 (Homebrew)
       ```
-
+- Change database password in `.env` to your password.
+- Run the following command
+```bash
+psql -U postgres -c "CREATE DATABASE HOTELBOOKINGSYSTEMDB;"
+psql -U postgres -d HOTELBOOKINGSYSTEMDB -c "CREATE SEQUENCE booking_id_seq; CREATE SEQUENCE event_id_seq; CREATE SEQUENCE room_id_seq; CREATE SEQUENCE user_id_seq;"
+```
 - Run `npx prisma db push`.
 - Run `npm run start`.
 
