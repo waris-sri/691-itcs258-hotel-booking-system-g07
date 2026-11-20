@@ -48,7 +48,7 @@
 flowchart TD
 
 subgraph group_clientlayer["Clients and testing"]
-  node_clients(("API clients<br/>Web, Mobile, Postman, cURL"))
+  node_clients(("API clients<br/>Web, Mobile, Postman, cURL<br/>[JWT + JTI in LocalStorage]"))
   node_swagger["Swagger UI / OpenAPI<br/>/api-docs"]
   node_tests["Test suite<br/>Jest + Supertest: unit, integration, E2E"]
 end
@@ -72,8 +72,8 @@ end
 
 subgraph group_identity["Authentication and Authorization"]
   node_authapi["Auth API<br/>/auth/register, /auth/login, /auth/logout, /auth/update/:id<br/>[auth.controller.ts]"]
-  node_authlogic["Auth service<br/>[auth.service.ts]"]
-  node_jwtguard["JWT guard<br/>[jwt.auth.guard.ts]"]
+  node_authlogic["Auth service<br/>issues JWT with JTI<br/>[auth.service.ts]"]
+  node_jwtguard["JWT guard<br/>verifies signature & JTI denylist<br/>[jwt.auth.guard.ts]"]
   node_passport["Passport JWT strategy<br/>secret check + bcrypt<br/>[jwt.strategy.ts]"]
   node_rolesguard["Role guard<br/>Admin / Regular<br/>[roles.guard.ts]"]
   node_usersapi["Users API<br/>/users"]
@@ -95,7 +95,7 @@ subgraph group_persistence["Persistence and cache"]
   node_direct["Direct connection<br/>port 5432 / DIRECT_URL"]
   node_postgres[("PostgreSQL<br/>Supabase")]
   node_cachemanager["Cache manager<br/>cache-manager-redis-yet"]
-  node_redis[("Redis cache<br/>hotel-redis:6379")]
+  node_redis[("Redis cache<br/>hotel-redis:6379<br/>[denylist:jti with TTL]")]
   node_memory[("Memory fallback<br/>used when Redis is down")]
 end
 
@@ -128,6 +128,7 @@ node_app -->|"installs pipe"| node_validation
 node_throttler --> node_errors
 node_errors --> node_validation
 node_validation --> node_jwtguard
+node_jwtguard -.->|"checks JTI denylist"| node_cachemanager
 node_jwtguard -.->|"validates token"| node_passport
 node_jwtguard -->|"then checks role"| node_rolesguard
 node_jwtguard -->|"protects"| node_usersapi & node_roomsapi & node_bookingsapi & node_notificationsapi
@@ -137,6 +138,7 @@ node_jwtguard -->|"loads identity"| node_userslogic
 node_health -->|"checks connection"| node_prisma
 node_authapi -->|"delegates to"| node_authlogic
 node_authlogic -->|"reads and writes"| node_prisma
+node_authlogic -.->|"logout: sets denylist:jti"| node_cachemanager
 node_usersapi -->|"delegates to"| node_userslogic
 node_userslogic -->|"reads and writes"| node_prisma
 node_roomsapi -->|"delegates to"| node_roomslogic
