@@ -1,4 +1,5 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import { user_type } from '@prisma/client';
@@ -15,6 +16,10 @@ describe('AuthController (Integration)', () => {
   let jwtService: JwtService;
   let passwordHash: string;
   const secret = 'auth-integration-test-secret';
+  const cacheManager = {
+    get: jest.fn(),
+    set: jest.fn(),
+  };
   const prisma = {
     users: {
       findUnique: jest.fn(),
@@ -26,7 +31,11 @@ describe('AuthController (Integration)', () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [JwtModule.register({ secret })],
       controllers: [AuthController],
-      providers: [AuthService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        AuthService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: CACHE_MANAGER, useValue: cacheManager },
+      ],
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({ canActivate: () => true })
@@ -76,5 +85,28 @@ describe('AuthController (Integration)', () => {
       .post('/auth/login')
       .send({ email: 'guest@example.com', password: 'wrong-password' })
       .expect(401);
+  });
+
+  it('logs out and revokes active token', async () => {
+    const token = jwtService.sign(
+      {
+        sub: 'U001',
+        role: user_type.Regular,
+        jti: 'logout-test-jti',
+      },
+      { expiresIn: '1h' }
+    );
+
+    const response = await request(app.getHttpServer())
+      .post('/auth/logout')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(201);
+
+    expect(response.body).toEqual({ message: 'Logged out successfully' });
+    expect(cacheManager.set).toHaveBeenCalledWith(
+      'denylist:logout-test-jti',
+      'revoked',
+      expect.any(Number)
+    );
   });
 });

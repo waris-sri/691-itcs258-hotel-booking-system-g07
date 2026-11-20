@@ -97,7 +97,9 @@ export class AuthController {
     return this.authService.login(loginUserDto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post('logout')
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Log out user session' })
   @ApiResponse({
     status: 200,
@@ -106,7 +108,24 @@ export class AuthController {
       example: { message: 'Logged out successfully' },
     },
   })
-  async logout() {
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - Missing, invalid, or revoked token.',
+  })
+  async logout(
+    @Req()
+    req: {
+      token?: string;
+      headers?: Record<string, string | string[] | undefined>;
+    }
+  ) {
+    const authHeader = req.headers?.authorization;
+    const token =
+      req.token ||
+      (typeof authHeader === 'string' ? authHeader.split(' ')[1] : undefined);
+    if (token) {
+      await this.authService.logout(token);
+    }
     return { message: 'Logged out successfully' };
   }
 

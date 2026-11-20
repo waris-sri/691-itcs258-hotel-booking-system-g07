@@ -6,6 +6,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { PrismaModule } from '../prisma/prisma.module';
 import { PassportModule } from '@nestjs/passport';
 import { UsersService } from '../api/users/users.service';
+import { JwtAuthGuard } from './guards/jwt.auth.guard';
 
 @Module({
   imports: [
@@ -16,8 +17,8 @@ import { UsersService } from '../api/users/users.service';
     }),
     PrismaModule,
   ],
-  providers: [AuthService, JwtStrategy, UsersService],
+  providers: [AuthService, JwtStrategy, UsersService, JwtAuthGuard],
   controllers: [AuthController],
-  exports: [JwtModule],
+  exports: [JwtModule, JwtAuthGuard],
 })
 export class AuthModule {}

@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { AuthService } from './auth.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
@@ -7,7 +8,8 @@ import { user_type } from '@prisma/client';
 
 describe('AuthService', () => {
   let service: AuthService;
-  let jwtService: { sign: jest.Mock };
+  let jwtService: { sign: jest.Mock; verify: jest.Mock };
+  let cacheManager: { get: jest.Mock; set: jest.Mock };
   let prisma: {
     users: { update: jest.Mock; findUnique: jest.Mock; create: jest.Mock };
   };
@@ -20,7 +22,8 @@ describe('AuthService', () => {
         create: jest.fn(),
       },
     };
-    jwtService = { sign: jest.fn() };
+    jwtService = { sign: jest.fn(), verify: jest.fn() };
+    cacheManager = { get: jest.fn(), set: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -32,6 +35,10 @@ describe('AuthService', () => {
         {
           provide: JwtService,
           useValue: jwtService,
+        },
+        {
+          provide: CACHE_MANAGER,
+          useValue: cacheManager,
         },
       ],
     }).compile();
@@ -124,6 +131,7 @@ describe('AuthService', () => {
         username: email,
         sub: 'U001',
         role: user_type.Regular,
+        jti: expect.any(String),
       });
     });
 
@@ -134,6 +142,37 @@ describe('AuthService', () => {
         service.login({ email: 'unknown@example.com', password: 'password123' })
       ).rejects.toThrow('Incorrect password');
       expect(jwtService.sign).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('logout', () => {
+    it('stores token jti in cache denylist with remaining TTL', async () => {
+      const now = 1700000000000;
+      jest.spyOn(Date, 'now').mockReturnValue(now);
+      const expInSeconds = 1700000600; // 600 seconds later (10 min)
+      jwtService.verify.mockReturnValue({
+        sub: 'U001',
+        jti: 'abc-123',
+        exp: expInSeconds,
+      });
+
+      await service.logout('valid-token');
+
+      expect(jwtService.verify).toHaveBeenCalledWith('valid-token');
+      expect(cacheManager.set).toHaveBeenCalledWith(
+        'denylist:abc-123',
+        'revoked',
+        600 * 1000
+      );
+    });
+
+    it('ignores expired or invalid token on logout', async () => {
+      jwtService.verify.mockImplementation(() => {
+        throw new Error('jwt expired');
+      });
+
+      await expect(service.logout('expired-token')).resolves.not.toThrow();
+      expect(cacheManager.set).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,15 +1,19 @@
 import {
   ConflictException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
 import { CreateUserDto } from '../api/users/dto/create-user.dto';
 import { PrismaService } from '../prisma/prisma.service';
 // import { PrismaService } from '@prisma/client';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { randomUUID } from 'crypto';
 import { LoginDto } from './dto/login.dto';
 import { UpdateUserDto } from '../api/users/dto/update-user.dto';
 
@@ -17,7 +21,8 @@ import { UpdateUserDto } from '../api/users/dto/update-user.dto';
 export class AuthService {
   constructor(
     private prisma: PrismaService,
-    private jwtService: JwtService
+    private jwtService: JwtService,
+    @Inject(CACHE_MANAGER) private cacheManager: Cache
   ) {}
   private readonly logger = new Logger('AuthService');
 
@@ -82,8 +87,29 @@ export class AuthService {
       username: user.email,
       sub: user.user_id,
       role: user.role,
+      jti: randomUUID(),
     };
     return { access_token: this.jwtService.sign(payload) };
+  }
+
+  async logout(token: string) {
+    try {
+      const payload = this.jwtService.verify<{ jti?: string; exp?: number }>(
+        token
+      );
+      if (payload.jti && payload.exp) {
+        const remainingMs = payload.exp * 1000 - Date.now();
+        if (remainingMs > 0) {
+          await this.cacheManager.set(
+            `denylist:${payload.jti}`,
+            'revoked',
+            remainingMs
+          );
+        }
+      }
+    } catch {
+      // Expired or invalid tokens do not need denylisting
+    }
   }
 
   async update(user_id: string, updateUserDto: UpdateUserDto) {
