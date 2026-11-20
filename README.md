@@ -178,6 +178,12 @@ class node_render,node_compose,node_github toneTeal
 
 # 2. How to Run in Development
 
+> [!NOTE]
+> ### Setting Up Environment
+> 1. Open PowerShell if you're on Windows, otherwise Terminal for macOS/Linux.
+> 2. `cd` to `hotel-booking-system/`.
+> 3. Run `cp .env.example .env`.
+
 ## 2.1 With Docker
 
 ### Run the following command to start Redis server in Docker
@@ -215,6 +221,8 @@ curl -L -X POST http://localhost:8080/users/login -H "Content-Type: application/
 
 * `cd` to `hotel-booking-system/`.
 * Run `npm i` to install potential missing dependencies.
+* Install PostgreSQL 17.12 and run it (may need `sudo`).
+* Run `npx prisma db push`.
 * Run `npm run start`.
 
 # 3. API Usage Examples and Documentation
